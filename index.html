@@ -1,892 +1,375 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080e17">
-<title>FALCON DUAL SYSTEM</title>
-
+<meta name="theme-color" content="#050b14">
+<title>FALCON DUAL SYSTEM — Strategic Intelligence</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
 <style>
 :root{
-  --bg:#080e17;
-  --panel:#0d1622;
-  --panel2:#111d2b;
-  --line:#1e3042;
-  --text:#e7edf4;
-  --muted:#8393a5;
-  --blue:#6d9fc7;
-  --red:#d46b70;
-  --green:#77aa91;
-  --yellow:#c9aa69;
-  --sidebar:238px;
-  --mono:"DM Mono",monospace;
-  --font:"Inter",sans-serif;
+ --bg:#050b14;--bg2:#081321;--panel:rgba(10,22,36,.88);--panel2:#0d1b2b;
+ --line:rgba(104,151,190,.19);--line2:rgba(112,177,220,.38);
+ --text:#eaf3fb;--muted:#8297aa;--blue:#6ec8ff;--cyan:#83e5ed;
+ --green:#79d6ad;--amber:#e6bd77;--red:#ed858b;
+ --mono:"DM Mono",monospace;--font:"Inter",sans-serif;--side:250px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--font)}
-body{font-size:13px}
-button,input{font:inherit}
-button{cursor:pointer}
-.hidden{display:none!important}
-.mono{font-family:var(--mono)}
-.muted{color:var(--muted)}
-.small{font-size:11px}
-.upper{letter-spacing:1.3px;text-transform:uppercase}
-
-#loginScreen{
-  min-height:100vh;display:flex;align-items:center;justify-content:center;
-  padding:24px;
-  background:
-  linear-gradient(90deg,rgba(8,14,23,.98),rgba(8,14,23,.86)),
-  repeating-linear-gradient(0deg,transparent 0 39px,rgba(109,159,199,.05) 40px),
-  repeating-linear-gradient(90deg,transparent 0 39px,rgba(109,159,199,.05) 40px);
-}
-.login-wrap{width:100%;max-width:430px}
-.brand{display:flex;align-items:center;gap:13px;margin-bottom:36px}
-.brand-mark{
-  width:43px;height:43px;border:1px solid #547895;
-  display:grid;place-items:center;color:#a9c5dc;
-  font-family:var(--mono);font-size:17px;
-  background:#101e2c;
-}
-.brand-name{font-weight:800;letter-spacing:2.5px;font-size:17px}
-.brand-sub{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1.5px;margin-top:5px}
-.login-card{border:1px solid var(--line);background:rgba(13,22,34,.97);padding:30px}
-.eyebrow{font:10px var(--mono);letter-spacing:1.5px;color:#7597b3;margin-bottom:12px}
-.login-card h1{font-size:23px;margin:0 0 9px}
-.login-card p{color:var(--muted);line-height:1.6;margin:0 0 27px}
-.field{display:block;margin-bottom:17px}
-.field span{display:block;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#9aaabc;margin-bottom:8px}
-.field input{
-  width:100%;background:#080f19;border:1px solid var(--line);
-  color:var(--text);padding:14px;outline:none;border-radius:2px;
-}
-.field input:focus{border-color:var(--blue)}
-.primary-btn{
-  width:100%;background:#345f84;border:1px solid #527d9f;
-  color:white;padding:14px;font-weight:700;letter-spacing:1px;
-}
-.primary-btn:hover{background:#426f95}
-.login-error{color:#e38a8d;font-size:12px;margin-top:14px;min-height:17px}
-.login-foot{display:flex;justify-content:space-between;margin-top:22px;color:#627488;font:9px var(--mono);gap:10px}
-
-#app{min-height:100vh}
-.sidebar{
-  width:var(--sidebar);position:fixed;left:0;top:0;bottom:0;
-  background:#0a121d;border-right:1px solid var(--line);
-  display:flex;flex-direction:column;z-index:500;
-}
-.side-brand{padding:23px 20px 21px;border-bottom:1px solid var(--line)}
-.side-brand .brand{margin:0;gap:10px}
-.side-brand .brand-mark{width:35px;height:35px;font-size:14px}
-.side-brand .brand-name{font-size:13px;letter-spacing:1.7px}
-.side-label{font:10px var(--mono);color:#617489;letter-spacing:1.5px;padding:24px 20px 10px}
-.nav{padding:0 10px}
-.nav button{
-  display:flex;align-items:center;width:100%;gap:12px;
-  padding:11px 12px;background:transparent;
-  border:1px solid transparent;color:#92a1b1;
-  text-align:left;margin:2px 0;font-size:12px;
-}
-.nav button:hover{background:#101d2b;color:#e5edf5}
-.nav button.active{background:#142538;border-color:#263e53;color:#dceaf5}
-.nav-icon{font:12px var(--mono);width:18px;color:#789ab6;text-align:center}
-.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:16px 19px}
-.connection{display:flex;align-items:center;gap:8px;color:#8da0b2;font:10px var(--mono)}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}
-.user-line{margin-top:13px;color:#d7e1eb;font-size:11px}
-.logout{background:none;border:0;color:#8294a7;padding:12px 0 0;font-size:11px}
-.main{margin-left:var(--sidebar);min-height:100vh}
-.topbar{
-  height:62px;border-bottom:1px solid var(--line);
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 27px;background:#0a121c;position:sticky;top:0;z-index:400;
-}
-.top-title{font:11px var(--mono);letter-spacing:1.2px;color:#a6b5c5}
-.top-right{display:flex;align-items:center;gap:18px}
-.utc{font:10px var(--mono);color:#8294a7}
-.classification{font:9px var(--mono);border:1px solid #34495c;padding:5px 8px;color:#9cb1c4;letter-spacing:1px}
-.content{padding:26px 28px 42px;max-width:1600px;margin:auto}
-.page{display:none}
-.page.active{display:block}
-.page-heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:23px;gap:15px}
-.page-heading h1{font-size:23px;margin:0 0 7px;letter-spacing:-.6px}
-.page-heading p{margin:0;color:var(--muted);font-size:12px}
-.grid{display:grid;gap:14px}
-.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}
-.panel{background:var(--panel);border:1px solid var(--line);min-width:0}
-.panel-head{
-  padding:14px 16px;border-bottom:1px solid var(--line);
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-}
-.panel-title{font:10px var(--mono);letter-spacing:1.2px;color:#a6b8c8;text-transform:uppercase}
-.panel-body{padding:16px}
-.stat{padding:17px}
-.stat-label{font:10px var(--mono);letter-spacing:1px;color:#8394a6;text-transform:uppercase}
-.stat-value{font-size:28px;font-weight:600;margin:13px 0 7px}
-.stat-note{font-size:10px;color:#788b9f}
-.dashboard-grid{grid-template-columns:minmax(0,1.7fr) minmax(270px,1fr)}
-#overviewMap{height:350px;background:#0b1520}
-#worldMap{height:calc(100vh - 220px);min-height:480px;background:#0b1520}
-.map-tools{display:flex;gap:8px;align-items:center}
-.search{
-  background:#09121c;border:1px solid var(--line);
-  padding:10px 12px;color:var(--text);outline:none;min-width:210px;
-}
-.search:focus{border-color:var(--blue)}
-.small-btn{
-  background:#142437;border:1px solid #2a4359;color:#b8cbdc;
-  padding:9px 12px;font-size:11px;
-}
-.small-btn:hover{background:#1b3249}
-.feed-list{display:flex;flex-direction:column}
-.feed-item{padding:14px 0;border-bottom:1px solid #1a2a3a}
-.feed-item:last-child{border-bottom:0}
-.feed-meta{font:9px var(--mono);color:#7992a8;letter-spacing:.7px;margin-bottom:7px}
-.feed-item strong{display:block;font-size:12px;font-weight:600;line-height:1.5}
-.feed-item p{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
-.status{font:9px var(--mono);padding:4px 7px;border:1px solid #34495c;color:#9bb2c5;white-space:nowrap}
-.status.green{border-color:#315744;color:#8fc5a6}
-.status.red{border-color:#61383b;color:#db9295}
-.status.yellow{border-color:#62543a;color:#d5bb82}
-.country-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
-.country-result{padding:12px;border-bottom:1px solid var(--line);cursor:pointer}
-.country-result:hover{background:#142437}
-.country-result strong{font-size:12px}
-.country-result span{float:right;color:var(--muted);font:10px var(--mono)}
-.country-detail{line-height:1.8;color:#aab8c7;font-size:11px}
-.country-detail strong{color:#e2eaf1}
-.detail-title{font-size:19px;color:#e9f0f6;margin:0 0 12px}
-.detail-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #1b2b3b}
-.detail-row span:last-child{text-align:right;color:#e0e9f0}
-.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.module-empty{padding:30px 18px;text-align:center;color:#8394a6;line-height:1.7}
-.module-empty strong{display:block;color:#cbd8e4;font-size:13px;margin-bottom:7px}
-.notice{border-left:2px solid #567d9d;background:#101d2b;padding:13px 15px;color:#9cabb9;font-size:11px;line-height:1.6;margin-bottom:15px}
-.footer{border-top:1px solid var(--line);margin-top:30px;padding-top:16px;color:#63768a;font:9px var(--mono);display:flex;justify-content:space-between;gap:12px}
-.leaflet-container{font-family:var(--font)}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#101d2a;color:#dce7f0;border:1px solid #2a4359;border-radius:2px}
-.leaflet-control-attribution{background:rgba(8,14,23,.8)!important;color:#8294a7!important}
-.leaflet-control-attribution a{color:#9cb8d0!important}
-
-@media(max-width:1000px){
-  :root{--sidebar:205px}
-  .stats{grid-template-columns:repeat(2,1fr)}
-  .dashboard-grid{grid-template-columns:1fr}
-}
-@media(max-width:700px){
-  .sidebar{position:relative;width:100%;height:auto;bottom:auto}
-  .side-brand{padding:12px 16px}
-  .sidebar .side-label,.sidebar .side-bottom{display:none}
-  .nav{display:flex;overflow-x:auto;padding:7px}
-  .nav button{white-space:nowrap;width:auto;padding:9px 10px}
-  .main{margin-left:0}
-  .topbar{height:48px;padding:0 15px}
-  .content{padding:18px 13px}
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .country-layout{grid-template-columns:1fr}
-  .module-grid{grid-template-columns:1fr}
-  .page-heading{align-items:flex-start;flex-direction:column}
-  #worldMap{height:60vh;min-height:360px}
-  .footer{flex-direction:column}
-}
+body{font-size:13px;background-image:radial-gradient(ellipse at 70% -20%,rgba(31,111,164,.18),transparent 42%),linear-gradient(180deg,#07111e 0%,#050b14 70%)}
+button,input,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.mono{font-family:var(--mono)}.muted{color:var(--muted)}.eyebrow{font:10px var(--mono);letter-spacing:1.8px;color:#75b9df;text-transform:uppercase}
+a{color:var(--blue)}.glowline{height:1px;background:linear-gradient(90deg,transparent,var(--blue),transparent);opacity:.55}
+#loginScreen{min-height:100vh;display:grid;place-items:center;padding:22px;background-image:linear-gradient(rgba(6,14,24,.82),rgba(6,14,24,.96)),url("https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=2000&q=85");background-position:center;background-size:cover}
+.login-wrap{width:100%;max-width:440px}.brand{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.brand-mark{width:48px;height:48px;display:grid;place-items:center;border:1px solid #5b9fc5;color:#c5edff;background:linear-gradient(145deg,#173b56,#0a1a2a);font:500 16px var(--mono);box-shadow:0 0 28px #1c81ad22}
+.brand-name{font-weight:800;letter-spacing:2.5px;font-size:16px}.brand-sub{font:9px var(--mono);letter-spacing:1.5px;color:#8aa8bd;margin-top:5px}
+.login-card{padding:30px;border:1px solid var(--line2);background:rgba(7,17,29,.92);backdrop-filter:blur(18px);box-shadow:0 25px 90px #0008}
+.login-card h1{font-size:25px;margin:9px 0}.login-card p{color:var(--muted);line-height:1.7;margin:0 0 25px}
+.field span{display:block;color:#a8bed0;font:10px var(--mono);letter-spacing:1.2px;margin-bottom:8px;text-transform:uppercase}
+.field input,.searchbox,.tool-input{width:100%;padding:13px 14px;background:#07111d;border:1px solid var(--line2);color:var(--text);outline:none;border-radius:4px}
+.field input:focus,.searchbox:focus,.tool-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #58b9ec16}
+.primary{width:100%;margin-top:15px;padding:14px;background:linear-gradient(100deg,#14517b,#167ca0);border:1px solid #55b8e4;color:white;font:500 11px var(--mono);letter-spacing:1.5px;border-radius:4px}
+.primary:hover{filter:brightness(1.15)}.login-error{min-height:18px;margin-top:12px;color:var(--red);font-size:11px}
+.login-foot{display:flex;justify-content:space-between;gap:10px;margin-top:22px;color:#698197;font:9px var(--mono)}
+#app{min-height:100vh}.sidebar{position:fixed;z-index:500;inset:0 auto 0 0;width:var(--side);display:flex;flex-direction:column;background:rgba(5,13,23,.94);border-right:1px solid var(--line);backdrop-filter:blur(20px)}
+.side-brand{padding:20px 19px;border-bottom:1px solid var(--line)}.side-brand .brand{margin:0;gap:10px}.side-brand .brand-mark{width:37px;height:37px;font-size:12px}.side-brand .brand-name{font-size:12px;letter-spacing:1.6px}
+.side-label{padding:23px 20px 9px;color:#59748a;font:9px var(--mono);letter-spacing:1.8px;text-transform:uppercase}
+.nav{padding:0 10px}.nav button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;margin:2px 0;border:1px solid transparent;border-radius:4px;background:transparent;color:#91a7b9;text-align:left;font-size:11px;transition:.18s}
+.nav button:hover{background:#102438;color:#eaf7ff}.nav button.active{background:linear-gradient(90deg,#14344d,#0d2133);border-color:#2d5a78;color:#e6f5ff;box-shadow:inset 2px 0 #67c8f4}
+.nav-icon{width:19px;color:#65b5df;font:10px var(--mono)}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:15px 19px}
+.connection{font:9px var(--mono);letter-spacing:1px;color:#9bb2c5;display:flex;align-items:center;gap:8px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px #79d6ad}
+.user-line{margin-top:12px;color:#d4e4f0;font-size:10px}.logout{padding:12px 0 0;background:none;border:0;color:#7f9bb0;font:10px var(--mono)}
+.main{margin-left:var(--side);min-height:100vh}.topbar{height:60px;position:sticky;top:0;z-index:400;display:flex;align-items:center;justify-content:space-between;padding:0 25px;background:rgba(6,15,26,.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.top-title{font:10px var(--mono);letter-spacing:1.5px;color:#a9c2d5}.top-right{display:flex;align-items:center;gap:15px}.utc{font:10px var(--mono);color:#8299ac}
+.classification{padding:6px 9px;border:1px solid #34536b;border-radius:3px;color:#a7d7f0;font:9px var(--mono);letter-spacing:1px}
+.content{max-width:1800px;margin:auto;padding:25px 27px 45px}.page{display:none;animation:fade .25s ease}.page.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin-bottom:21px}.page-heading h1{font-size:25px;letter-spacing:-.8px;margin:7px 0}.page-heading p{margin:0;color:var(--muted);font-size:11px}
+.status{padding:5px 8px;border:1px solid #38566c;border-radius:3px;color:#9fc7df;font:9px var(--mono);white-space:nowrap}.status.green{color:var(--green);border-color:#32674f}.status.amber{color:var(--amber);border-color:#705b35}.status.red{color:var(--red);border-color:#75414a}
+.grid{display:grid;gap:13px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:5px;box-shadow:0 10px 35px #0002;overflow:hidden}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line)}
+.panel-title{font:9px var(--mono);letter-spacing:1.5px;text-transform:uppercase;color:#a7c3d6}.panel-body{padding:15px}
+.stat{padding:16px}.stat-label{color:#7f9bb0;font:9px var(--mono);letter-spacing:1.3px;text-transform:uppercase}.stat-value{font-size:27px;font-weight:600;margin:12px 0 5px;letter-spacing:-1px}.stat-note{font-size:10px;color:#71899e}
+.dashboard-grid{grid-template-columns:minmax(0,1.65fr) minmax(270px,1fr)}#overviewMap{height:355px;background:#081521}#worldMap{height:calc(100vh - 220px);min-height:470px;background:#081521}
+.small-btn{padding:8px 11px;border:1px solid #31536c;background:#10273a;color:#b9d8e9;border-radius:3px;font:9px var(--mono);letter-spacing:.7px}.small-btn:hover{background:#17405d}
+.feed-list{display:flex;flex-direction:column}.feed-item{padding:13px 0;border-bottom:1px solid #1b3042}.feed-item:last-child{border:0}.feed-meta{font:9px var(--mono);color:#6fa6c7;letter-spacing:1px;margin-bottom:6px}.feed-item strong{display:block;font-size:11px;line-height:1.5}.feed-item p{margin:5px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
+.notice{padding:12px 14px;border-left:2px solid #53a9d2;background:#0d2030;color:#a4b9c9;font-size:10px;line-height:1.7;margin-bottom:13px}
+.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.country-layout{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(0,1.55fr);gap:13px}
+.search-row{display:flex;gap:8px;padding:13px}.searchbox{font-size:11px}.results{max-height:610px;overflow:auto}.country-result{display:flex;align-items:center;gap:11px;padding:11px 13px;border-top:1px solid #14283a;cursor:pointer;transition:.15s}
+.country-result:hover,.country-result.selected{background:#102a40}.flag-mini{width:27px;height:19px;object-fit:cover;border:1px solid #37536a;border-radius:2px}.country-result strong{font-size:11px;font-weight:600}.country-result small{display:block;color:#728ca1;font:9px var(--mono);margin-top:3px}.country-result .code{margin-left:auto;color:#6d8da5;font:9px var(--mono)}
+.profile-hero{display:flex;align-items:center;gap:15px;padding:17px;border-bottom:1px solid var(--line);background:linear-gradient(100deg,#10283c,#0b1928)}
+.profile-flag{width:76px;height:52px;object-fit:cover;border:1px solid #4b6c85;border-radius:3px}.profile-name{font-size:22px;font-weight:700;letter-spacing:-.6px}.profile-official{color:#9bb2c4;font-size:10px;margin-top:4px}
+.profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:13px}.metric{padding:12px;border:1px solid var(--line);background:#091725;border-radius:4px}.metric label{display:block;color:#7895aa;font:9px var(--mono);letter-spacing:1px;text-transform:uppercase}.metric strong{display:block;font-size:17px;margin-top:8px}.metric small{display:block;color:#70879a;font-size:9px;margin-top:4px}
+.profile-section{padding:14px 16px;border-top:1px solid var(--line)}.section-title{font:9px var(--mono);letter-spacing:1.4px;color:#81bad9;text-transform:uppercase;margin-bottom:11px}
+.leader{display:flex;align-items:center;gap:12px}.leader-photo{width:58px;height:68px;object-fit:cover;border:1px solid #37546a;border-radius:3px;background:#102235}.leader-info strong{display:block;font-size:12px}.leader-info span{display:block;color:#8ba3b7;font-size:10px;margin-top:4px}.leader-info a{display:inline-block;margin-top:6px;font:9px var(--mono)}
+.detail-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.detail-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #172b3b;font-size:10px}.detail-row span:first-child{color:#7f98ac}.detail-row strong{text-align:right;font-weight:500;color:#dceaf4}
+.source-note{font:9px var(--mono);color:#6d879b;line-height:1.6;margin-top:10px}
+.tool-row{display:flex;gap:8px;align-items:center}.tool-row .searchbox{max-width:420px}.city-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.city-card{padding:12px;background:#0a1a29;border:1px solid var(--line);border-radius:4px}.city-card strong{display:block;font-size:11px}.city-card span{display:block;margin-top:5px;color:#8da6ba;font:9px var(--mono)}
+#cityMap{height:390px;background:#081521}.feed-card{padding:13px 0;border-bottom:1px solid #1a2c3d}.feed-card:last-child{border:0}.feed-card a{font-size:11px;font-weight:600;text-decoration:none}.feed-card a:hover{text-decoration:underline}.feed-card p{font-size:10px;color:#91a5b7;line-height:1.6;margin:6px 0}.feed-card small{font:9px var(--mono);color:#6e8aa0}
+.module-empty{padding:25px;text-align:center;color:#8398aa;font-size:10px;line-height:1.7}.footer{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:28px;padding-top:15px;color:#5d778d;font:9px var(--mono)}
+.leaflet-container{font-family:var(--font);background:#081521}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0d1e2d;color:#e1edf6;border:1px solid #31536c;border-radius:4px}.leaflet-control-attribution{background:#06111cdd!important;color:#7992a5!important}.leaflet-control-attribution a{color:#8dcaf0!important}
+@media(max-width:1100px){:root{--side:215px}.stats{grid-template-columns:repeat(2,1fr)}.dashboard-grid{grid-template-columns:1fr}.country-layout{grid-template-columns:1fr}}
+@media(max-width:700px){.sidebar{position:relative;width:100%;height:auto}.side-brand{padding:11px 14px}.sidebar .side-label,.sidebar .side-bottom{display:none}.nav{display:flex;overflow-x:auto;padding:5px}.nav button{width:auto;white-space:nowrap;padding:9px}.main{margin:0}.topbar{height:48px;padding:0 12px}.content{padding:16px 12px}.top-right{gap:7px}.classification{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.module-grid{grid-template-columns:1fr}.page-heading{align-items:flex-start;flex-direction:column}.profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-list,.city-results{grid-template-columns:1fr}#worldMap{height:62vh;min-height:360px}.footer{flex-direction:column}}
 </style>
 </head>
-
 <body>
-
-<!-- ACCESS SCREEN -->
 <section id="loginScreen">
-  <div class="login-wrap">
-    <div class="brand">
-      <div class="brand-mark">FDS</div>
-      <div>
-        <div class="brand-name">FALCON DUAL SYSTEM</div>
-        <div class="brand-sub">GEOPOLITICAL MONITORING PLATFORM</div>
-      </div>
-    </div>
-
-    <div class="login-card">
-      <div class="eyebrow">SECURE ACCESS / 01</div>
-      <h1>Restricted access</h1>
-      <p>Enter your authorized access code to access the FDS command interface.</p>
-
-      <form id="loginForm">
-        <label class="field">
-          <span>Authorization code</span>
-          <input id="accessCode" type="password" autocomplete="off" required placeholder="Enter access code">
-        </label>
-
-        <button class="primary-btn" id="loginButton" type="submit">
-          ACCESS SYSTEM
-        </button>
-
-        <div id="loginError" class="login-error" role="alert"></div>
-      </form>
-
-      <div class="login-foot">
-        <span>FDS / ACCESS CONTROL</span>
-        <span>AUTHORIZED PERSONNEL ONLY</span>
-      </div>
-    </div>
+ <div class="login-wrap">
+  <div class="brand"><div class="brand-mark">FDS</div><div><div class="brand-name">FALCON DUAL SYSTEM</div><div class="brand-sub">STRATEGIC INTELLIGENCE PLATFORM</div></div></div>
+  <div class="login-card">
+   <div class="eyebrow">ACCESS CONTROL / 01</div><h1>Restricted access</h1>
+   <p>Enter your authorized access code to open the FDS public-source intelligence environment.</p>
+   <form id="loginForm"><label class="field"><span>Authorization code</span><input id="accessCode" type="password" autocomplete="off" required placeholder="Enter access code"></label><button class="primary" type="submit">INITIALIZE PLATFORM</button><div id="loginError" class="login-error" role="alert"></div></form>
+   <div class="login-foot"><span>FDS / ACCESS CONTROL</span><span>PUBLIC-SOURCE ENVIRONMENT</span></div>
   </div>
+ </div>
 </section>
-
-<!-- MAIN APPLICATION -->
 <div id="app" class="hidden">
-
-<aside class="sidebar">
-  <div class="side-brand">
-    <div class="brand">
-      <div class="brand-mark">FDS</div>
-      <div>
-        <div class="brand-name">FALCON DUAL</div>
-        <div class="brand-sub">SYSTEM INTERFACE</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="side-label">OPERATIONS</div>
-  <nav class="nav">
-    <button class="active" data-page="command"><span class="nav-icon">01</span>Command</button>
-    <button data-page="world"><span class="nav-icon">02</span>World map</button>
-    <button data-page="countries"><span class="nav-icon">03</span>Country intelligence</button>
+ <aside class="sidebar">
+  <div class="side-brand"><div class="brand"><div class="brand-mark">FDS</div><div><div class="brand-name">FALCON DUAL SYSTEM</div><div class="brand-sub">GLOBAL INTELLIGENCE</div></div></div></div>
+  <div class="side-label">Command environment</div><nav class="nav">
+   <button class="active" data-page="command"><span class="nav-icon">01</span>Command centre</button>
+   <button data-page="world"><span class="nav-icon">02</span>Global map</button>
+   <button data-page="countries"><span class="nav-icon">03</span>Country intelligence</button>
+   <button data-page="cities"><span class="nav-icon">04</span>City intelligence</button>
   </nav>
-
-  <div class="side-label">MONITORING</div>
-  <nav class="nav">
-    <button data-page="conflicts"><span class="nav-icon">04</span>Conflict monitor</button>
-    <button data-page="strategic"><span class="nav-icon">05</span>Strategic watch</button>
-    <button data-page="diplomatic"><span class="nav-icon">06</span>Diplomatic watch</button>
-    <button data-page="intelligence"><span class="nav-icon">07</span>Intelligence feed</button>
+  <div class="side-label">Open-source monitoring</div><nav class="nav">
+   <button data-page="news"><span class="nav-icon">05</span>Global news feed</button>
+   <button data-page="defence"><span class="nav-icon">06</span>Defence overview</button>
+   <button data-page="risk"><span class="nav-icon">07</span>Strategic risk</button>
   </nav>
-
-  <div class="side-label">SYSTEM</div>
-  <nav class="nav">
-    <button data-page="archives"><span class="nav-icon">08</span>Archives</button>
-    <button data-page="settings"><span class="nav-icon">09</span>Settings</button>
+  <div class="side-label">System</div><nav class="nav">
+   <button data-page="sources"><span class="nav-icon">08</span>Data sources</button>
+   <button data-page="settings"><span class="nav-icon">09</span>Settings</button>
   </nav>
-
-  <div class="side-bottom">
-    <div class="connection"><span class="dot"></span> PLATFORM ONLINE</div>
-    <div class="user-line">AUTHORIZED ACCESS</div>
-    <button class="logout" id="logoutButton">↗ Sign out</button>
-  </div>
-</aside>
-
-<main class="main">
-  <header class="topbar">
-    <div class="top-title" id="topTitle">COMMAND / OVERVIEW</div>
-    <div class="top-right">
-      <span class="utc" id="clock">UTC --:--:--</span>
-      <span class="classification">OPEN SOURCE / OSINT</span>
-    </div>
-  </header>
-
+  <div class="side-bottom"><div class="connection"><i class="dot"></i> PLATFORM READY</div><div class="user-line">AUTHORIZED LOCAL SESSION</div><button class="logout" id="logoutButton">↗ SIGN OUT</button></div>
+ </aside>
+  
+   <main class="main">
+  <header class="topbar"><div class="top-title" id="topTitle">COMMAND CENTRE / GLOBAL OVERVIEW</div><div class="top-right"><span class="utc" id="clock">UTC --:--:--</span><span class="classification">OPEN SOURCES / OSINT</span></div></header>
   <div class="content">
-
-    <!-- COMMAND -->
-    <section class="page active" id="page-command">
-      <div class="page-heading">
-        <div>
-          <div class="eyebrow">FDS / CENTRAL OPERATIONS</div>
-          <h1>Command overview</h1>
-          <p>Global geopolitical situation awareness and public-source monitoring</p>
-        </div>
-        <span class="status green">SYSTEM OPERATIONAL</span>
-      </div>
-
-      <div class="grid stats">
-        <div class="panel stat">
-          <div class="stat-label">Countries indexed</div>
-          <div class="stat-value" id="countryCount">—</div>
-          <div class="stat-note">REST Countries public dataset</div>
-        </div>
-        <div class="panel stat">
-          <div class="stat-label">Map status</div>
-          <div class="stat-value" style="font-size:20px">ONLINE</div>
-          <div class="stat-note">World geographic layer</div>
-        </div>
-        <div class="panel stat">
-          <div class="stat-label">Monitoring feeds</div>
-          <div class="stat-value">0</div>
-          <div class="stat-note">No external feed connected</div>
-        </div>
-        <div class="panel stat">
-          <div class="stat-label">Access status</div>
-          <div class="stat-value" style="font-size:20px;color:#83b79b">ACTIVE</div>
-          <div class="stat-note">Local access session</div>
-        </div>
-      </div>
-
-      <div class="grid dashboard-grid">
-        <div class="panel">
-          <div class="panel-head">
-            <span class="panel-title">Global geographic overview</span>
-            <button class="small-btn" data-goto="world">OPEN FULL MAP ↗</button>
-          </div>
-          <div id="overviewMap"></div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <span class="panel-title">Platform status</span>
-            <span class="status green">NORMAL</span>
-          </div>
-          <div class="panel-body feed-list">
-            <div class="feed-item">
-              <div class="feed-meta">GEOGRAPHIC DATA</div>
-              <strong>Country database</strong>
-              <p id="countryStatus">Waiting for public dataset...</p>
-            </div>
-            <div class="feed-item">
-              <div class="feed-meta">WORLD MAP</div>
-              <strong>Geographic visualization</strong>
-              <p>Interactive map and country boundaries.</p>
-            </div>
-            <div class="feed-item">
-              <div class="feed-meta">ACCESS CONTROL</div>
-              <strong>Local code verification</strong>
-              <p>Temporary access mode.</p>
-            </div>
-            <div class="feed-item">
-              <div class="feed-meta">INFORMATION SOURCES</div>
-              <strong>Public-source monitoring</strong>
-              <p>External news feeds have not yet been configured.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid module-grid" style="margin-top:15px">
-        <div class="panel">
-          <div class="panel-head"><span class="panel-title">Monitoring scope</span></div>
-          <div class="panel-body">
-            <div class="feed-item"><strong>Geopolitical developments</strong><p>Publicly reported international developments.</p></div>
-            <div class="feed-item"><strong>Diplomatic relations</strong><p>Statements, agreements and institutional announcements.</p></div>
-            <div class="feed-item"><strong>International security</strong><p>High-level, non-operational security reporting.</p></div>
-          </div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><span class="panel-title">Information integrity</span></div>
-          <div class="panel-body">
-            <div class="notice">FDS is designed for public-source information analysis. Entries should be attributed to their original publishers and distinguished from verified facts or independent assessments.</div>
-            <div class="feed-item"><strong>Source verification</strong><p>Check publication dates, authorship and corroboration.</p></div>
-            <div class="feed-item"><strong>Analytical discipline</strong><p>Separate confirmed information from claims and uncertainty.</p></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- WORLD MAP -->
-    <section class="page" id="page-world">
-      <div class="page-heading">
-        <div>
-          <div class="eyebrow">GEOGRAPHIC INTELLIGENCE / 02</div>
-          <h1>World map</h1>
-          <p>Interactive global map with selectable country boundaries</p>
-        </div>
-        <span id="mapStatus" class="mono muted">INITIALIZING MAP...</span>
-      </div>
-      <div class="panel">
-        <div class="panel-head">
-          <span class="panel-title">Global geographic layer</span>
-          <button class="small-btn" id="resetMap">RESET VIEW</button>
-        </div>
-        <div id="worldMap"></div>
-      </div>
-      <div class="notice" style="margin-top:13px">Map data is provided by OpenStreetMap/CARTO and public geographic boundary data. Country borders are for general geographic reference.</div>
-    </section>
-
-    <!-- COUNTRY INTELLIGENCE -->
-    <section class="page" id="page-countries">
-      <div class="page-heading">
-        <div>
-          <div class="eyebrow">COUNTRY DATABASE / 03</div>
-          <h1>Country intelligence</h1>
-          <p>Search public country information and geographic details</p>
-        </div>
-      </div>
-      <div class="country-layout">
-        <div class="panel">
-          <div class="panel-head">
-            <span class="panel-title">Country database</span>
-            <span class="status" id="countryTotal">LOADING</span>
-          </div>
-          <div class="panel-body">
-            <input id="countrySearch" class="search" style="width:100%" placeholder="Search a country...">
-          </div>
-          <div id="countryResults" style="max-height:570px;overflow:auto">
-            <div class="module-empty">Loading country database...</div>
-          </div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><span class="panel-title">Country profile</span></div>
-          <div class="panel-body country-detail" id="countryDetail">
-            <div class="module-empty">Select a country to display its public information.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CONFLICT MONITOR -->
-    <section class="page" id="page-conflicts">
-      <div class="page-heading">
-        <div><div class="eyebrow">SECURITY MONITORING / 04</div><h1>Conflict monitor</h1><p>Public reporting on international conflicts and security developments</p></div>
-        <span class="status yellow">FEED NOT CONNECTED</span>
-      </div>
-      <div class="notice">This section is intended for high-level public reporting and historical context. It does not provide operational military guidance or tactical assessments.</div>
-      <div class="grid module-grid">
-        <div class="panel"><div class="panel-head"><span class="panel-title">Conflict reporting</span></div><div class="module-empty"><strong>No reporting source connected</strong>Connect a trusted public news source to display attributed reporting here.</div></div>
-        <div class="panel"><div class="panel-head"><span class="panel-title">Regional overview</span></div><div class="module-empty"><strong>No verified entries</strong>Regional summaries will appear here once a source has been configured.</div></div>
-      </div>
-    </section>
-
-    <!-- STRATEGIC WATCH -->
-    <section class="page" id="page-strategic">
-      <div class="page-heading">
-        <div><div class="eyebrow">INTERNATIONAL ANALYSIS / 05</div><h1>Strategic watch</h1><p>Long-term geopolitical and international policy developments</p></div>
-        <span class="status yellow">AWAITING SOURCES</span>
-      </div>
-      <div class="grid module-grid">
-        <div class="panel"><div class="panel-head"><span class="panel-title">International developments</span></div><div class="module-empty"><strong>No entries available</strong>Public reporting and source-linked analysis will appear here.</div></div>
-        <div class="panel"><div class="panel-head"><span class="panel-title">Economic and political trends</span></div><div class="module-empty"><strong>No entries available</strong>Connect a source before publishing assessments.</div></div>
-      </div>
-    </section>
-
-    <!-- DIPLOMATIC WATCH -->
-    <section class="page" id="page-diplomatic">
-      <div class="page-heading">
-        <div><div class="eyebrow">DIPLOMATIC MONITORING / 06</div><h1>Diplomatic watch</h1><p>International statements, agreements and diplomatic activity</p></div>
-        <span class="status yellow">AWAITING SOURCES</span>
-      </div>
-      <div class="grid module-grid">
-        <div class="panel"><div class="panel-head"><span class="panel-title">Official statements</span></div><div class="module-empty"><strong>No official feed connected</strong>Statements should be linked to their issuing institution.</div></div>
-        <div class="panel"><div class="panel-head"><span class="panel-title">Agreements and relations</span></div><div class="module-empty"><strong>No entries available</strong>Verified diplomatic developments will appear here.</div></div>
-      </div>
-    </section>
-
-    <!-- INTELLIGENCE FEED -->
-    <section class="page" id="page-intelligence">
-      <div class="page-heading">
-        <div><div class="eyebrow">OPEN-SOURCE INFORMATION / 07</div><h1>Intelligence feed</h1><p>Centralized public information and source attribution</p></div>
-        <span class="status yellow">NO FEED CONNECTED</span>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><span class="panel-title">Incoming public information</span></div>
-        <div class="module-empty"><strong>Waiting for data sources</strong>No news or intelligence feed has been connected yet. FDS will not display fabricated or unverified entries.</div>
-      </div>
-    </section>
-
-    <!-- ARCHIVES -->
-    <section class="page" id="page-archives">
-      <div class="page-heading">
-        <div><div class="eyebrow">RECORD MANAGEMENT / 08</div><h1>Archives</h1><p>Historical records and saved public-source reports</p></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><span class="panel-title">Archive repository</span></div>
-        <div class="module-empty"><strong>Archive is empty</strong>Historical entries can be added after an archival workflow has been configured.</div>
-      </div>
-    </section>
-
-    <!-- SETTINGS -->
-    <section class="page" id="page-settings">
-      <div class="page-heading">
-        <div><div class="eyebrow">PLATFORM CONFIGURATION / 09</div><h1>Settings</h1><p>Application information</p></div>
-      </div>
-      <div class="grid module-grid">
-        <div class="panel">
-          <div class="panel-head"><span class="panel-title">Access information</span></div>
-          <div class="panel-body country-detail">
-            <div class="detail-row"><span>Access mode</span><strong>Local code</strong></div>
-            <div class="detail-row"><span>Session</span><strong>Current browser</strong></div>
-            <button class="small-btn" id="settingsLogout" style="margin-top:17px">SIGN OUT</button>
-          </div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><span class="panel-title">Platform information</span></div>
-          <div class="panel-body country-detail">
-            <div class="detail-row"><span>Platform</span><strong>Falcon Dual System</strong></div>
-            <div class="detail-row"><span>Interface</span><strong>FDS Web Command</strong></div>
-            <div class="detail-row"><span>Data classification</span><strong>Public sources</strong></div>
-            <div class="detail-row"><span>Version</span><strong>1.0.0</strong></div>
-            <div class="detail-row"><span>Map engine</span><strong>Leaflet</strong></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="footer">
-      <span>FALCON DUAL SYSTEM © 2026</span>
-      <span>PUBLIC-SOURCE INFORMATION / OPEN-SOURCE MONITORING</span>
+   <section class="page active" id="page-command">
+    <div class="page-heading"><div><div class="eyebrow">FDS / CENTRAL OPERATIONS</div><h1>Global command centre</h1><p>World overview, country intelligence and public-source monitoring</p></div><span class="status green">CORE SYSTEM ONLINE</span></div>
+    <div class="grid stats">
+     <div class="panel stat"><div class="stat-label">Countries & territories</div><div class="stat-value" id="countryCount">—</div><div class="stat-note">REST Countries dataset</div></div>
+     <div class="panel stat"><div class="stat-label">Population records</div><div class="stat-value" id="populationCount">—</div><div class="stat-note">World Bank latest available values</div></div>
+     <div class="panel stat"><div class="stat-label">Map layer</div><div class="stat-value">ONLINE</div><div class="stat-note">Global geographic boundaries</div></div>
+     <div class="panel stat"><div class="stat-label">Public news feed</div><div class="stat-value" id="newsCount">—</div><div class="stat-note">GDELT public news index</div></div>
     </div>
+    <div class="grid dashboard-grid">
+     <div class="panel"><div class="panel-head"><span class="panel-title">Global geographic situation</span><button class="small-btn" data-goto="world">OPEN GLOBAL MAP ↗</button></div><div id="overviewMap"></div></div>
+     <div class="panel"><div class="panel-head"><span class="panel-title">System data status</span><span class="status green">CONNECTED</span></div><div class="panel-body feed-list">
+      <div class="feed-item"><div class="feed-meta">COUNTRY DATABASE</div><strong id="countryStatus">Connecting to country dataset…</strong><p>Countries, capitals, flags, languages and geographic metadata.</p></div>
+      <div class="feed-item"><div class="feed-meta">DEMOGRAPHICS</div><strong id="populationStatus">Waiting for World Bank data…</strong><p>Latest available population and defence-personnel indicators.</p></div>
+      <div class="feed-item"><div class="feed-meta">LEADERSHIP DATA</div><strong>Wikidata entity records</strong><p>Publicly listed heads of state and government, with a verification notice.</p></div>
+      <div class="feed-item"><div class="feed-meta">NEWS INDEX</div><strong id="newsStatus">Waiting for news feed…</strong><p>Public news articles; source and publication time shown for each result.</p></div>
+     </div></div>
+    </div>
+    <div class="grid module-grid" style="margin-top:13px">
+     <div class="panel"><div class="panel-head"><span class="panel-title">Platform capabilities</span></div><div class="panel-body feed-list">
+      <div class="feed-item"><strong>Global country profiles</strong><p>Search across the full country dataset and open individual country records.</p></div>
+      <div class="feed-item"><strong>Demographic intelligence</strong><p>Population indicators and city lookups with reference dates.</p></div>
+      <div class="feed-item"><strong>Public leadership information</strong><p>Public office holders when a structured record is available.</p></div>
+     </div></div>
+     <div class="panel"><div class="panel-head"><span class="panel-title">Information integrity</span></div><div class="panel-body"><div class="notice">FDS is an open-source information interface, not a classified intelligence system. Each dynamic record should be checked against its original publisher. Missing or uncertain data is displayed as unavailable.</div><div class="feed-item"><strong>Source attribution</strong><p>Provider, reference date and source link are displayed wherever available.</p></div><div class="feed-item"><strong>Non-operational scope</strong><p>Defence content is limited to public institutional structure and aggregate indicators.</p></div></div></div>
+    </div>
+   </section>
+   <section class="page" id="page-world">
+    <div class="page-heading"><div><div class="eyebrow">GEOGRAPHIC INTELLIGENCE / 02</div><h1>Global map</h1><p>Select a country to open its profile, or use the country search.</p></div><span id="mapStatus" class="status">INITIALIZING</span></div>
+    <div class="panel"><div class="panel-head"><span class="panel-title">World geographic layer</span><div class="tool-row"><input id="mapSearch" class="searchbox" placeholder="Find a country…"><button class="small-btn" id="resetMap">RESET VIEW</button></div></div><div id="worldMap"></div></div>
+    <div class="source-note">Map tiles: CARTO / OpenStreetMap. Country boundaries: public GeoJSON dataset. Borders are for general geographic reference.</div>
+   </section>
+   <section class="page" id="page-countries">
+    <div class="page-heading"><div><div class="eyebrow">GLOBAL COUNTRY DATABASE / 03</div><h1>Country intelligence</h1><p>Country profiles, leaders, population, geography and public indicators — worldwide</p></div><span id="countryTotal" class="status">LOADING DATA</span></div>
+    <div class="country-layout">
+     <div class="panel"><div class="panel-head"><span class="panel-title">All indexed countries</span><span class="status green">GLOBAL</span></div><div class="search-row"><input id="countrySearch" class="searchbox" placeholder="Search any country, capital or ISO code…"></div><div class="results" id="countryResults"><div class="module-empty">Loading global country dataset…</div></div></div>
+     <div class="panel" id="profilePanel"><div class="panel-head"><span class="panel-title">Country profile</span><span class="status">AWAITING SELECTION</span></div><div class="module-empty">Select a country from the global database or click a country on the map.</div></div>
+    </div>
+   </section>
+   <section class="page" id="page-cities">
+    <div class="page-heading"><div><div class="eyebrow">POPULATION & URBAN DATA / 04</div><h1>City intelligence</h1><p>Search for cities worldwide and view available population and geographic records.</p></div><span class="status">GLOBAL GEOCODING</span></div>
+    <div class="panel"><div class="panel-head"><span class="panel-title">Global city search</span></div><div class="panel-body"><div class="tool-row"><input id="citySearch" class="searchbox" placeholder="Enter a city name…"><button id="citySearchBtn" class="small-btn">SEARCH CITIES</button></div><div id="cityResults" class="city-results"><div class="module-empty">Search for a city to view available records.</div></div></div></div>
+    <div class="panel" style="margin-top:13px"><div class="panel-head"><span class="panel-title">Selected city location</span></div><div id="cityMap"></div></div>
+    <div class="source-note">City records are returned by Open-Meteo Geocoding. Population may be unavailable for some localities; the source's locality definition may differ from national census boundaries.</div>
+   </section>
+   <section class="page" id="page-news">
+    <div class="page-heading"><div><div class="eyebrow">OPEN-SOURCE MONITORING / 05</div><h1>Global news feed</h1><p>Publicly indexed reporting on international affairs, politics and diplomacy.</p></div><button id="refreshNews" class="small-btn">REFRESH FEED ↻</button></div>
+    <div class="notice">News aggregation is not verification. Headlines and descriptions are supplied by publishers; open the original article and check its date and context.</div>
+    <div class="panel"><div class="panel-head"><span class="panel-title">Incoming public reporting</span><span id="feedStatus" class="status">CONNECTING</span></div><div class="panel-body" id="newsResults"><div class="module-empty">Loading public news index…</div></div></div>
+   </section>
+   <section class="page" id="page-defence">
+    <div class="page-heading"><div><div class="eyebrow">PUBLIC DEFENCE DATA / 06</div><h1>Defence overview</h1><p>Public institutional information and comparable aggregate indicators.</p></div><span class="status amber">AGGREGATE DATA ONLY</span></div>
+    <div class="notice">This module presents high-level public information only. It does not provide weapon inventories, operational capabilities, tactical force dispositions or attack-planning tools. Personnel and expenditure figures may be incomplete or use different national definitions.</div>
+    <div class="grid module-grid">
+     <div class="panel"><div class="panel-head"><span class="panel-title">Military personnel indicator</span></div><div class="panel-body"><div class="stat-value" id="globalMilitary">—</div><div class="stat-note">Latest available national indicator, when published by the World Bank</div><p class="source-note">Indicator: Armed forces personnel, total (MS.MIL.TOTL.P1). This is not a live count.</p></div></div>
+     <div class="panel"><div class="panel-head"><span class="panel-title">Military expenditure indicator</span></div><div class="panel-body"><div class="stat-value" id="globalSpend">—</div><div class="stat-note">Military expenditure as a share of GDP — latest available record</div><p class="source-note">Indicator: MS.MIL.XPND.GD.ZS. The figure is not a measure of combat readiness.</p></div></div>
+    </div>
+    <div class="panel" style="margin-top:13px"><div class="panel-head"><span class="panel-title">Country defence data</span></div><div class="panel-body"><p class="muted" style="font-size:11px;line-height:1.7">Choose a country in Country Intelligence to view available aggregate personnel and expenditure indicators. National defence ministries remain the primary source for official institutional organization and current appointments.</p><button class="small-btn" data-goto="countries">OPEN COUNTRY DATABASE ↗</button></div></div>
+   </section>
+   <section class="page" id="page-risk">
+    <div class="page-heading"><div><div class="eyebrow">STRATEGIC RESILIENCE / 07</div><h1>Strategic risk monitor</h1><p>Non-operational crisis awareness and civilian resilience information.</p></div><span class="status amber">EDUCATIONAL MODULE</span></div>
+    <div class="notice">This is not a strike simulator. FDS does not calculate nuclear attack footprints, target selection, weapon effects or attack routes. This module is intended for public risk awareness and civilian protection.</div>
+    <div class="grid module-grid">
+     <div class="panel"><div class="panel-head"><span class="panel-title">Crisis dimensions</span></div><div class="panel-body feed-list">
+      <div class="feed-item"><strong>Humanitarian pressure</strong><p>Potential displacement, interruption of essential services and public-health needs.</p></div>
+      <div class="feed-item"><strong>Critical services</strong><p>General resilience of healthcare, water, energy, communications and transport systems.</p></div>
+      <div class="feed-item"><strong>Environmental impact</strong><p>Broad environmental and long-term recovery concerns based on public scientific assessments.</p></div>
+     </div></div>
+     <div class="panel"><div class="panel-head"><span class="panel-title">Preparedness references</span></div><div class="panel-body feed-list">
+      <div class="feed-item"><strong>Emergency information</strong><p>Follow official national civil-protection and emergency-management instructions.</p></div>
+      <div class="feed-item"><strong>Source confidence</strong><p>Separate official alerts, independently corroborated reporting and unverified claims.</p></div>
+      <div class="feed-item"><strong>Scenario analysis</strong><p>Compare broad humanitarian and infrastructure disruption categories without simulating an attack.</p></div>
+     </div></div>
+    </div>
+   </section>
+   <section class="page" id="page-sources">
+    <div class="page-heading"><div><div class="eyebrow">DATA PROVENANCE / 08</div><h1>Data sources</h1><p>Public providers used by FDS and their limitations.</p></div></div>
+    <div class="panel"><div class="panel-body feed-list">
+     <div class="feed-item"><strong><a href="https://restcountries.com/" target="_blank" rel="noopener">REST Countries</a></strong><p>Country names, flags, capital cities, currencies, languages, regions and geographic metadata.</p></div>
+     <div class="feed-item"><strong><a href="https://datahelpdesk.worldbank.org/knowledgebase/articles/889392" target="_blank" rel="noopener">World Bank Indicators API</a></strong><p>Population, armed-forces personnel and military-expenditure indicators. Values are annual and may lag behind the current date.</p></div>
+     <div class="feed-item"><strong><a href="https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service/API" target="_blank" rel="noopener">Wikidata</a></strong><p>Structured public-office holder records and image references. Coverage and freshness vary by country; official verification is required.</p></div>
+     <div class="feed-item"><strong><a href="https://open-meteo.com/en/docs/geocoding-api" target="_blank" rel="noopener">Open-Meteo Geocoding</a></strong><p>City and locality search, coordinates and population where available.</p></div>
+     <div class="feed-item"><strong><a href="https://www.gdeltproject.org/" target="_blank" rel="noopener">GDELT Project</a></strong><p>Publicly indexed global news articles. GDELT is an index, not an editorial fact-checking service.</p></div>
+     <div class="feed-item"><strong><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap / CARTO</a></strong><p>Map tiles and geographic visualization, subject to provider terms and attribution.</p></div>
+     <div class="feed-item"><strong><a href="https://github.com/datasets/geo-countries" target="_blank" rel="noopener">Public country boundary GeoJSON</a></strong><p>Country polygon layer for map interaction; boundaries are for general reference.</p></div>
+    </div></div>
+   </section>
+   <section class="page" id="page-settings">
+    <div class="page-heading"><div><div class="eyebrow">PLATFORM CONFIGURATION / 09</div><h1>Settings</h1><p>Application information and access session.</p></div></div>
+    <div class="grid module-grid">
+     <div class="panel"><div class="panel-head"><span class="panel-title">Access information</span></div><div class="panel-body"><div class="detail-row"><span>Access mode</span><strong>Temporary local code</strong></div><div class="detail-row"><span>Session</span><strong>Current browser</strong></div><button class="small-btn" id="settingsLogout" style="margin-top:15px">SIGN OUT</button></div></div>
+     <div class="panel"><div class="panel-head"><span class="panel-title">Platform information</span></div><div class="panel-body"><div class="detail-row"><span>Platform</span><strong>Falcon Dual System</strong></div><div class="detail-row"><span>Interface</span><strong>FDS Strategic Intelligence</strong></div><div class="detail-row"><span>Data classification</span><strong>Public sources</strong></div><div class="detail-row"><span>Version</span><strong>2.0.0</strong></div><div class="detail-row"><span>Map engine</span><strong>Leaflet</strong></div></div></div>
+    </div>
+   </section>
+   <div class="footer"><span>FALCON DUAL SYSTEM © 2026</span><span>PUBLIC SOURCES / INFORMATION INTEGRITY</span></div>
   </div>
-</main>
+ </main>
 </div>
-
 <script>
-/* =========================================================
-   TEMPORARY ACCESS CODE
-   Supabase integration will be added later.
-========================================================= */
-
-const ACCESS_CODE = "moussoul 2015";
-
-const loginForm = document.getElementById("loginForm");
-const loginScreen = document.getElementById("loginScreen");
-const app = document.getElementById("app");
-const accessInput = document.getElementById("accessCode");
-const loginError = document.getElementById("loginError");
-const loginButton = document.getElementById("loginButton");
-
-loginForm.addEventListener("submit", function(event){
-  event.preventDefault();
-
-  const enteredCode = accessInput.value;
-
-  if(enteredCode === ACCESS_CODE){
-    loginError.textContent = "";
-    loginScreen.classList.add("hidden");
-    app.classList.remove("hidden");
-    accessInput.value = "";
-    startClock();
-    loadCountries();
-    setTimeout(initOverviewMap,150);
-  }else{
-    loginError.textContent = "ACCESS DENIED — INVALID AUTHORIZATION CODE";
-    accessInput.value = "";
-    accessInput.focus();
-  }
+/* TEMPORARY ACCESS GATE — client-side only; not secure against source inspection. */
+const ACCESS_CODE="moussoul 2015";
+const $=id=>document.getElementById(id);
+$("loginForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ if($("accessCode").value===ACCESS_CODE){
+  $("loginError").textContent="";$("loginScreen").classList.add("hidden");$("app").classList.remove("hidden");
+  startClock();loadCountries();loadWorldBank();loadNews();setTimeout(initOverviewMap,180);
+ }else{$("loginError").textContent="ACCESS DENIED — INVALID AUTHORIZATION CODE";$("accessCode").value="";$("accessCode").focus();}
 });
-
-function signOut(){
-  app.classList.add("hidden");
-  loginScreen.classList.remove("hidden");
-  accessInput.value = "";
-  loginError.textContent = "";
-}
-
-document.getElementById("logoutButton").addEventListener("click",signOut);
-document.getElementById("settingsLogout").addEventListener("click",signOut);
-
-/* NAVIGATION */
-
-const pageTitles = {
-  command:"COMMAND / OVERVIEW",
-  world:"GEOGRAPHIC INTELLIGENCE / WORLD MAP",
-  countries:"COUNTRY INTELLIGENCE / DATABASE",
-  conflicts:"SECURITY MONITORING / CONFLICTS",
-  strategic:"INTERNATIONAL ANALYSIS / STRATEGIC WATCH",
-  diplomatic:"DIPLOMATIC MONITORING",
-  intelligence:"OPEN-SOURCE INFORMATION / FEED",
-  archives:"RECORD MANAGEMENT / ARCHIVES",
-  settings:"PLATFORM CONFIGURATION / SETTINGS"
-};
-
+function signOut(){$("app").classList.add("hidden");$("loginScreen").classList.remove("hidden");$("accessCode").value="";$("loginError").textContent="";}
+$("logoutButton").onclick=signOut;$("settingsLogout").onclick=signOut;
+function startClock(){const tick=()=>$("clock").textContent="UTC "+new Date().toISOString().slice(11,19);tick();setInterval(tick,1000);}
+const pageTitles={command:"COMMAND CENTRE / GLOBAL OVERVIEW",world:"GEOGRAPHIC INTELLIGENCE / WORLD MAP",countries:"GLOBAL COUNTRY DATABASE",cities:"POPULATION & URBAN DATA",news:"OPEN-SOURCE MONITORING / GLOBAL NEWS",defence:"PUBLIC DEFENCE DATA / AGGREGATE INDICATORS",risk:"STRATEGIC RESILIENCE / RISK MONITOR",sources:"DATA PROVENANCE / SOURCES",settings:"PLATFORM CONFIGURATION"};
 function openPage(name){
-  document.querySelectorAll(".page").forEach(page=>page.classList.remove("active"));
-  const target = document.getElementById("page-"+name);
-  if(!target) return;
-
-  target.classList.add("active");
-
-  document.querySelectorAll(".nav button").forEach(button=>{
-    button.classList.toggle("active",button.dataset.page===name);
-  });
-
-  document.getElementById("topTitle").textContent=pageTitles[name]||"FDS / SYSTEM";
-
-  if(name==="world") setTimeout(initWorldMap,100);
-  if(name==="command") setTimeout(initOverviewMap,100);
-  if(name==="countries") renderCountryResults(document.getElementById("countrySearch").value);
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const page=$("page-"+name);if(!page)return;page.classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ $("topTitle").textContent=pageTitles[name]||"FDS / SYSTEM";
+ if(name==="world")setTimeout(initWorldMap,100);
+ if(name==="command")setTimeout(initOverviewMap,100);
+ if(name==="countries")renderCountryResults($("countrySearch").value);
+ if(name==="cities")setTimeout(()=>{if(cityMap)cityMap.invalidateSize();},100);
 }
-
-document.querySelectorAll(".nav button").forEach(button=>{
-  button.addEventListener("click",()=>openPage(button.dataset.page));
-});
-
-document.querySelectorAll("[data-goto]").forEach(button=>{
-  button.addEventListener("click",()=>openPage(button.dataset.goto));
-});
-
-/* CLOCK */
-
-function startClock(){
-  function update(){
-    document.getElementById("clock").textContent=
-      "UTC "+new Date().toISOString().slice(11,19);
-  }
-  update();
-  setInterval(update,1000);
-}
-
-/* COUNTRY DATABASE */
-
-let countries=[];
-
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.page)));
+document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.goto)));
+const fmt=n=>n===null||n===undefined||!Number.isFinite(Number(n))?"Not available":new Intl.NumberFormat("en-US").format(Number(n));
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let countries=[],populationData={},militaryData={},spendData={},selectedCountry=null;
 async function loadCountries(){
-  if(countries.length) return;
-
-  try{
-    const response=await fetch(
-      "https://restcountries.com/v3.1/all?fields=name,cca2,cca3,capital,region,subregion,population,area,languages,currencies,flags"
-    );
-    if(!response.ok) throw new Error("Country data unavailable");
-
-    countries=await response.json();
-    countries.sort((a,b)=>a.name.common.localeCompare(b.name.common));
-
-    document.getElementById("countryCount").textContent=countries.length;
-    document.getElementById("countryTotal").textContent=countries.length+" RECORDS";
-    document.getElementById("countryStatus").textContent=
-      countries.length+" countries loaded successfully.";
-
-    renderCountryResults("");
-  }catch(error){
-    document.getElementById("countryStatus").textContent=
-      "Unable to load public country data.";
-    document.getElementById("countryResults").innerHTML=
-      '<div class="module-empty">Country database unavailable. Check your internet connection.</div>';
-    document.getElementById("countryTotal").textContent="OFFLINE";
-  }
+ if(countries.length)return;
+ try{
+  const r=await fetch("https://restcountries.com/v3.1/all?fields=name,cca2,cca3,capital,region,subregion,population,area,languages,currencies,flags,latlng,timezones,borders,maps");
+  if(!r.ok)throw Error("Country data request failed");
+  countries=await r.json();countries.sort((a,b)=>a.name.common.localeCompare(b.name.common));
+  $("countryCount").textContent=countries.length;$("countryTotal").textContent=countries.length+" RECORDS";
+  $("countryStatus").textContent=countries.length+" country and territory records loaded.";
+  renderCountryResults("");if(overviewMap)addBoundaries(overviewMap,"overview");if(worldMap)addBoundaries(worldMap,"world");
+ }catch(e){$("countryStatus").textContent="Country data unavailable — check connection.";$("countryResults").innerHTML='<div class="module-empty">Unable to load the country dataset. Try again later.</div>';}
 }
-
-function renderCountryResults(query){
-  if(!countries.length) return;
-
-  const normalized=query.trim().toLowerCase();
-  const matches=countries.filter(country=>
-    country.name.common.toLowerCase().includes(normalized) ||
-    (country.cca2||"").toLowerCase()===normalized ||
-    (country.cca3||"").toLowerCase()===normalized
-  ).slice(0,100);
-
-  const container=document.getElementById("countryResults");
-  container.innerHTML="";
-
-  if(!matches.length){
-    container.innerHTML='<div class="module-empty">No matching country found.</div>';
-    return;
-  }
-
-  matches.forEach(country=>{
-    const item=document.createElement("div");
-    item.className="country-result";
-
-    const name=document.createElement("strong");
-    name.textContent=country.name.common;
-
-    const code=document.createElement("span");
-    code.textContent=country.cca3||"";
-
-    item.append(name,code);
-    item.addEventListener("click",()=>showCountry(country));
-    container.appendChild(item);
-  });
+function renderCountryResults(q){
+ if(!countries.length)return;
+ const query=(q||"").trim().toLowerCase();
+ const found=countries.filter(c=>[c.name.common,c.name.official,c.cca2,c.cca3,...(c.capital||[])].filter(Boolean).some(x=>String(x).toLowerCase().includes(query)));
+ $("countryResults").innerHTML="";
+ if(!found.length){$("countryResults").innerHTML='<div class="module-empty">No country found for this search.</div>';return;}
+ found.slice(0,260).forEach(c=>{
+  const el=document.createElement("div");el.className="country-result"+(selectedCountry?.cca3===c.cca3?" selected":"");
+  el.innerHTML=`<img class="flag-mini" src="${safe(c.flags?.svg||c.flags?.png||"")}" alt=""><div><strong>${safe(c.name.common)}</strong><small>${safe(c.region||"Region unavailable")} · ${safe(c.capital?.[0]||"No capital listed")}</small></div><span class="code">${safe(c.cca3||"")}</span>`;
+  el.onclick=()=>showCountry(c);$("countryResults").appendChild(el);
+ });
 }
-
-function formatNumber(value){
-  if(value===undefined||value===null) return "Not available";
-  return new Intl.NumberFormat("en-US").format(value);
+$("countrySearch").addEventListener("input",e=>renderCountryResults(e.target.value));
+$("mapSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){const c=findCountry(e.target.value);if(c){openPage("countries");showCountry(c);}else $("mapStatus").textContent="COUNTRY NOT FOUND";}});
+function findCountry(q){const s=q.trim().toLowerCase();return countries.find(c=>c.name.common.toLowerCase()===s||c.name.official.toLowerCase()===s||c.cca2?.toLowerCase()===s||c.cca3?.toLowerCase()===s)||countries.find(c=>c.name.common.toLowerCase().includes(s));}
+function latestFor(code,dict){return dict[code]||null;}
+async function loadWorldBank(){
+ const base="https://api.worldbank.org/v2/country/all/indicator/";
+ async function indicator(code){
+  const u=`${base}${code}?format=json&per_page=20000&mrnev=1`;
+  const r=await fetch(u);if(!r.ok)throw Error("World Bank request failed");const d=await r.json();return d?.[1]||[];
+ }
+ try{
+  const [pop,mil,spend]=await Promise.all([indicator("SP.POP.TOTL"),indicator("MS.MIL.TOTL.P1"),indicator("MS.MIL.XPND.GD.ZS")]);
+  pop.forEach(x=>{if(x.countryiso3code&&x.value!==null)populationData[x.countryiso3code]={value:x.value,year:x.date};});
+  mil.forEach(x=>{if(x.countryiso3code&&x.value!==null)militaryData[x.countryiso3code]={value:x.value,year:x.date};});
+  spend.forEach(x=>{if(x.countryiso3code&&x.value!==null)spendData[x.countryiso3code]={value:x.value,year:x.date};});
+  $("populationCount").textContent=Object.keys(populationData).length;
+  $("populationStatus").textContent=`${Object.keys(populationData).length} population records loaded from World Bank.`;
+  $("globalMilitary").textContent=Object.keys(militaryData).length+" country records";
+  $("globalSpend").textContent=Object.keys(spendData).length+" country records";
+  if(selectedCountry)renderCountryProfile(selectedCountry);
+ }catch(e){$("populationStatus").textContent="World Bank indicators temporarily unavailable.";}
 }
-
-function showCountry(country){
-  const languages=country.languages?
-    Object.values(country.languages).join(", "):"Not available";
-  const currencies=country.currencies?
-    Object.values(country.currencies).map(c=>c.name).join(", "):"Not available";
-  const capital=country.capital?.join(", ")||"Not available";
-  const flag=country.flags?.svg||country.flags?.png;
-
-  const container=document.getElementById("countryDetail");
-  container.innerHTML="";
-
-  if(flag){
-    const image=document.createElement("img");
-    image.src=flag;
-    image.alt="Flag of "+country.name.common;
-    image.style.cssText="width:58px;height:auto;display:block;margin:0 0 14px;border:1px solid #30465a";
-    container.appendChild(image);
-  }
-
-  const heading=document.createElement("h2");
-  heading.className="detail-title";
-  heading.textContent=country.name.common;
-  container.appendChild(heading);
-
-  const entries=[
-    ["Official name",country.name.official],
-    ["Country code",country.cca3],
-    ["Capital",capital],
-    ["Region",country.region],
-    ["Subregion",country.subregion],
-    ["Population",formatNumber(country.population)],
-    ["Area",country.area?formatNumber(country.area)+" km²":"Not available"],
-    ["Languages",languages],
-    ["Currencies",currencies]
-  ];
-
-  entries.forEach(([label,value])=>{
-    const row=document.createElement("div");
-    row.className="detail-row";
-
-    const left=document.createElement("span");
-    const right=document.createElement("strong");
-
-    left.textContent=label;
-    right.textContent=value||"Not available";
-
-    row.append(left,right);
-    container.appendChild(row);
-  });
-
-  const note=document.createElement("p");
-  note.style.cssText="margin-top:15px;color:#74899e;font-size:10px";
-  note.textContent="Source: REST Countries public dataset. Figures may change and should be checked against official national sources.";
-  container.appendChild(note);
+function detailRows(rows){return `<div class="detail-list">${rows.map(([k,v])=>`<div class="detail-row"><span>${safe(k)}</span><strong>${safe(v??"Not available")}</strong></div>`).join("")}</div>`;}
+function showCountry(c){selectedCountry=c;renderCountryProfile(c);renderCountryResults($("countrySearch").value);}
+async function renderCountryProfile(c){
+ const pop=latestFor(c.cca3,populationData),mil=latestFor(c.cca3,militaryData),spend=latestFor(c.cca3,spendData);
+ const langs=c.languages?Object.values(c.languages).join(", "):"Not available";
+ const curr=c.currencies?Object.values(c.currencies).map(x=>x.name).join(", "):"Not available";
+ const flag=c.flags?.svg||c.flags?.png||"";
+ $("profilePanel").innerHTML=`
+ <div class="panel-head"><span class="panel-title">Country intelligence profile</span><span class="status green">PUBLIC RECORD</span></div>
+ <div class="profile-hero">${flag?`<img class="profile-flag" src="${safe(flag)}" alt="Flag">`:""}<div><div class="eyebrow">${safe(c.cca3||"COUNTRY")} / ${safe(c.region||"REGION")}</div><div class="profile-name">${safe(c.name.common)}</div><div class="profile-official">${safe(c.name.official)}</div></div></div>
+ <div class="profile-grid">
+  <div class="metric"><label>Population</label><strong>${pop?fmt(pop.value):fmt(c.population)}</strong><small>${pop?"World Bank · "+pop.year:"REST Countries snapshot"}</small></div>
+  <div class="metric"><label>Capital</label><strong>${safe(c.capital?.[0]||"—")}</strong><small>Administrative capital</small></div>
+  <div class="metric"><label>Area</label><strong>${c.area?fmt(c.area)+" km²":"—"}</strong><small>Square kilometres</small></div>
+ </div>
+ <div class="profile-section"><div class="section-title">Public leadership records</div><div id="leadersBox"><div class="muted" style="font-size:10px">Retrieving structured public-office records…</div></div></div>
+ <div class="profile-section"><div class="section-title">Geographic & national data</div>${detailRows([["Country code",c.cca3],["Region",c.region],["Subregion",c.subregion],["Capital",c.capital?.join(", ")],["Languages",langs],["Currencies",curr],["Time zones",(c.timezones||[]).join(", ")],["Bordering countries",(c.borders||[]).join(", ")],["Latitude / longitude",c.latlng?.join(", ")],["Population (REST Countries)",fmt(c.population)]])}</div>
+ <div class="profile-section"><div class="section-title">Public defence indicators</div>${detailRows([["Armed-forces personnel",mil?fmt(mil.value):"Not reported"],["Personnel reference year",mil?.year||"—"],["Military expenditure (% GDP)",spend?Number(spend.value).toFixed(2)+"%":"Not reported"],["Expenditure reference year",spend?.year||"—"]])}<div class="source-note">World Bank annual indicators. These are aggregate historical records, not real-time force counts. No weapon inventory or operational deployment data is provided.</div></div>
+ <div class="profile-section"><div class="section-title">Primary data references</div><div class="source-note"><a target="_blank" rel="noopener" href="https://www.worldbank.org/">World Bank</a> · <a target="_blank" rel="noopener" href="https://www.wikidata.org/">Wikidata</a> · <a target="_blank" rel="noopener" href="${safe(c.maps?.googleMaps||"https://www.openstreetmap.org/")}">Map reference</a><br>Country metadata: REST Countries. Leadership records: Wikidata, which must be checked against the relevant official government website.</div></div>`;
+ loadLeaders(c);
 }
-
-document.getElementById("countrySearch").addEventListener("input",event=>{
-  renderCountryResults(event.target.value);
-});
-
+async function loadLeaders(c){
+ const box=$("leadersBox");if(!box)return;
+ try{
+  const searchUrl=`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(c.name.common)}&language=en&format=json&origin=*`;
+  const sr=await fetch(searchUrl);if(!sr.ok)throw Error("Wikidata search unavailable");
+  const sd=await sr.json();const entity=sd.search?.find(x=>x.description?.toLowerCase().includes("sovereign state")||x.description?.toLowerCase().includes("country"))||sd.search?.[0];
+  if(!entity)throw Error("No entity");
+  const er=await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${entity.id}&props=claims&format=json&origin=*`);
+  const ed=await er.json();const claims=ed.entities?.[entity.id]?.claims||{};
+  const ids=[["Head of state","P35"],["Head of government","P6"]].map(([label,p])=>({label,id:claims[p]?.[0]?.mainsnak?.datavalue?.value?.id})).filter(x=>x.id);
+  if(!ids.length){box.innerHTML='<div class="muted" style="font-size:10px">No structured head-of-state or head-of-government record found. Check the official government website.</div>';return;}
+  const people=await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.map(x=>x.id).join("|")}&props=labels|claims&languages=en&format=json&origin=*`).then(r=>r.json());
+  box.innerHTML=ids.map(item=>{
+   const person=people.entities?.[item.id];const name=person?.labels?.en?.value||item.id;
+   const file=person?.claims?.P18?.[0]?.mainsnak?.datavalue?.value;
+   const photo=file?`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=180`:"";
+   const url=`https://www.wikidata.org/wiki/${item.id}`;
+   return `<div class="leader" style="margin:9px 0">${photo?`<img class="leader-photo" src="${safe(photo)}" alt="">`:`<div class="leader-photo" style="display:grid;place-items:center;color:#6c91aa;font:10px var(--mono)">N/A</div>`}<div class="leader-info"><strong>${safe(name)}</strong><span>${safe(item.label)}</span><a href="${url}" target="_blank" rel="noopener">WIKIDATA RECORD ↗</a></div></div>`;
+  }).join("")+`<div class="source-note">Source: Wikidata structured records. Coverage, currentness and office titles vary. This is not an official confirmation; verify appointments on the country's government website. Data retrieved ${new Date().toISOString().slice(0,10)}.</div>`;
+ }catch(e){if($("leadersBox"))$("leadersBox").innerHTML='<div class="muted" style="font-size:10px">Leadership data could not be retrieved. No name or portrait is assumed. Consult the official government website.</div>';}
+}
 /* MAPS */
-
-const tileLayerUrl=
-  "https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png";
-
-let overviewMap=null;
-let worldMap=null;
-let overviewMapReady=false;
-let worldMapReady=false;
-let worldLayer=null;
-
-function createMap(elementId){
-  const map=L.map(elementId,{
-    center:[22,0],
-    zoom:2,
-    minZoom:2,
-    maxZoom:8,
-    worldCopyJump:true
+const tiles="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+let overviewMap=null,worldMap=null,overviewLayer=null,worldLayer=null,overviewReady=false,worldReady=false,cityMap=null,cityMarker=null;
+function createMap(id){const m=L.map(id,{center:[20,0],zoom:2,minZoom:2,maxZoom:8,worldCopyJump:true});L.tileLayer(tiles,{subdomains:"abcd",maxZoom:19,attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(m);return m;}
+async function addBoundaries(map,which){
+ const r=await fetch("https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson");if(!r.ok)throw Error("GeoJSON unavailable");const data=await r.json();
+ const layer=L.geoJSON(data,{style:()=>({color:"#4389b2",weight:.65,opacity:.9,fillColor:"#14618b",fillOpacity:.18}),onEachFeature:(f,l)=>{
+  const p=f.properties||{};const name=p.ADMIN||p.name||p.NAME||p.name_en||"Unknown";
+  l.bindTooltip(name,{sticky:true});
+  l.on({mouseover:e=>e.target.setStyle({color:"#9ce4ff",weight:1.5,fillColor:"#168dc2",fillOpacity:.42}),mouseout:e=>{const target=which==="world"?worldLayer:overviewLayer;if(target)target.resetStyle(e.target);},click:()=>{const c=findCountry(name);if(c){openPage("countries");showCountry(c);}else{$("mapStatus").textContent="COUNTRY RECORD NOT MATCHED";}}});
+ }}).addTo(map);return layer;
+}
+function initOverviewMap(){if(overviewReady){setTimeout(()=>overviewMap.invalidateSize(),100);return;}try{overviewMap=createMap("overviewMap");overviewMap.setZoom(1);overviewReady=true;addBoundaries(overviewMap,"overview").then(l=>overviewLayer=l).catch(()=>{});}catch(e){}}
+async function initWorldMap(){if(worldReady){setTimeout(()=>worldMap.invalidateSize(),100);return;}try{worldMap=createMap("worldMap");worldReady=true;$("mapStatus").textContent="LOADING BOUNDARIES";worldLayer=await addBoundaries(worldMap,"world");$("mapStatus").textContent="GLOBAL MAP ONLINE";}catch(e){$("mapStatus").textContent="MAP DATA UNAVAILABLE";}}
+$("resetMap").onclick=()=>worldMap?.setView([20,0],2);
+function initCityMap(){if(cityMap){setTimeout(()=>cityMap.invalidateSize(),100);return;}cityMap=L.map("cityMap").setView([20,0],2);L.tileLayer(tiles,{subdomains:"abcd",maxZoom:18,attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(cityMap);}
+async function searchCities(){
+ const q=$("citySearch").value.trim();if(q.length<2)return;
+ $("cityResults").innerHTML='<div class="module-empty">Searching global locality records…</div>';
+ try{
+  const data=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=12&language=en&format=json`).then(r=>r.json());
+  const rows=data.results||[];if(!rows.length){$("cityResults").innerHTML='<div class="module-empty">No matching locality found.</div>';return;}
+  $("cityResults").innerHTML="";
+  rows.forEach(city=>{
+   const el=document.createElement("div");el.className="city-card";
+   el.innerHTML=`<strong>${safe(city.name)}</strong><span>${safe(city.admin1||"")} ${safe(city.country||"")} · ${safe(city.feature_code||"LOCALITY")}</span><span>Population: ${city.population?fmt(city.population):"Not available"} · ${city.latitude.toFixed(3)}, ${city.longitude.toFixed(3)}</span>`;
+   el.onclick=()=>{initCityMap();cityMap.setView([city.latitude,city.longitude],9);if(cityMarker)cityMap.removeLayer(cityMarker);cityMarker=L.marker([city.latitude,city.longitude]).addTo(cityMap).bindPopup(`<strong>${safe(city.name)}</strong><br>${safe(city.country||"")}<br>Population: ${city.population?fmt(city.population):"Not available"}`).openPopup();};
+   $("cityResults").appendChild(el);
   });
-
-  L.tileLayer(tileLayerUrl,{
-    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    subdomains:"abcd",
-    maxZoom:19
-  }).addTo(map);
-
-  return map;
+ }catch(e){$("cityResults").innerHTML='<div class="module-empty">City service temporarily unavailable.</div>';}
 }
-
-async function addWorldBoundaries(map){
-  const response=await fetch(
-    "https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson"
-  );
-  if(!response.ok) throw new Error("Boundary data unavailable");
-
-  const geojson=await response.json();
-
-  return L.geoJSON(geojson,{
-    style:()=>({
-      color:"#45647c",
-      weight:0.7,
-      opacity:0.9,
-      fillColor:"#20394d",
-      fillOpacity:0.18
-    }),
-    onEachFeature:(feature,layer)=>{
-      const props=feature.properties||{};
-      const name=props.ADMIN||props.name||props.NAME||"Unknown country";
-
-      layer.bindTooltip(name,{sticky:true,direction:"top"});
-
-      layer.on({
-        mouseover:event=>{
-          event.target.setStyle({
-            color:"#a6c5dc",
-            weight:1.5,
-            fillColor:"#47789c",
-            fillOpacity:0.42
-          });
-        },
-        mouseout:event=>{
-          if(map===worldMap && worldLayer){
-            worldLayer.resetStyle(event.target);
-          }else if(map!==worldMap && overviewLayer){
-            overviewLayer.resetStyle(event.target);
-          }
-        },
-        click:()=>{
-          const match=countries.find(c=>
-            c.name.common.toLowerCase()===String(name).toLowerCase()
-          );
-          if(match){
-            openPage("countries");
-            showCountry(match);
-          }
-        }
-      });
-    }
-  }).addTo(map);
+$("citySearchBtn").onclick=searchCities;$("citySearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchCities();});
+/* GDELT public news index */
+async function loadNews(){
+ $("newsStatus").textContent="Connecting to public news index…";$("feedStatus").textContent="CONNECTING";
+ try{
+  const q=encodeURIComponent('(geopolitics OR diplomacy OR international relations OR government)');
+  const url=`https://api.gdeltproject.org/api/v2/doc/doc?query=${q}&mode=ArtList&format=json&maxrecords=18&sort=HybridRel`;
+  const data=await fetch(url).then(r=>{if(!r.ok)throw Error("News service unavailable");return r.json();});
+  const articles=data.articles||[];$("newsCount").textContent=articles.length;$("newsStatus").textContent=articles.length+" indexed articles returned.";
+  $("feedStatus").textContent=articles.length+" ARTICLES";$("feedStatus").className="status green";
+  $("newsResults").innerHTML=articles.length?articles.map(a=>`<article class="feed-card"><a href="${safe(a.url)}" target="_blank" rel="noopener">${safe(a.title||"Untitled article")}</a><p>${safe(a.domain||"Publisher unavailable")} · ${safe(a.seendate||"Date unavailable")}</p><small>${safe(a.language||"")} ${a.sourcecountry?"· "+safe(a.sourcecountry):""}</small></article>`).join(""):'<div class="module-empty">No articles were returned by the public index.</div>';
+ }catch(e){$("newsStatus").textContent="News feed temporarily unavailable.";$("feedStatus").textContent="OFFLINE";$("feedStatus").className="status amber";$("newsResults").innerHTML='<div class="module-empty">The news index could not be reached. Try refreshing later. FDS will not invent news entries.</div>';}
 }
-
-let overviewLayer=null;
-
-function initOverviewMap(){
-  if(overviewMapReady) {
-    setTimeout(()=>overviewMap.invalidateSize(),100);
-    return;
-  }
-
-  try{
-    overviewMap=createMap("overviewMap");
-    overviewMapReady=true;
-    overviewMap.setZoom(1);
-
-    addWorldBoundaries(overviewMap)
-      .then(layer=>overviewLayer=layer)
-      .catch(error=>console.error("Overview boundaries:",error));
-  }catch(error){
-    console.error("Overview map:",error);
-  }
-}
-
-async function initWorldMap(){
-  if(worldMapReady){
-    setTimeout(()=>worldMap.invalidateSize(),100);
-    return;
-  }
-
-  try{
-    worldMap=createMap("worldMap");
-    worldMapReady=true;
-    document.getElementById("mapStatus").textContent=
-      "LOADING COUNTRY BOUNDARIES";
-
-    worldLayer=await addWorldBoundaries(worldMap);
-
-    document.getElementById("mapStatus").textContent=
-      "GEOGRAPHIC LAYER ONLINE";
-  }catch(error){
-    document.getElementById("mapStatus").textContent=
-      "MAP DATA ERROR";
-    console.error("World map:",error);
-  }
-}
-
-document.getElementById("resetMap").addEventListener("click",()=>{
-  if(worldMap) worldMap.setView([22,0],2);
-});
+$("refreshNews").onclick=loadNews;
 </script>
-
 </body>
 </html>
-
