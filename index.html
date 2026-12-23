@@ -4,921 +4,974 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080b12">
+<meta name="theme-color" content="#080e17">
+<title>FALCON DUAL SYSTEM — Command Interface</title>
 
-<title>FALCON DUAL SYSTEM | Global Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<link rel="stylesheet"
-href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <style>
-:root {
-  --bg: #080b12;
-  --panel: #101722;
-  --panel2: #0c131d;
-  --border: #233144;
-  --red: #e34452;
-  --blue: #428fc9;
-  --text: #e9edf5;
-  --muted: #8d9bb0;
+:root{
+  --bg:#080e17;
+  --panel:#0d1622;
+  --panel2:#111d2b;
+  --line:#1e3042;
+  --text:#e7edf4;
+  --muted:#8393a5;
+  --blue:#6d9fc7;
+  --blue2:#345f84;
+  --red:#d46b70;
+  --green:#77aa91;
+  --yellow:#c9aa69;
+  --sidebar:238px;
+  --mono:"DM Mono",monospace;
+  --font:"Inter",sans-serif;
 }
-
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--font)}
+body{font-size:13px}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.hidden{display:none!important}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.small{font-size:11px}
+.upper{letter-spacing:1.3px;text-transform:uppercase}
+#loginScreen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:24px;background:
+  linear-gradient(90deg,rgba(8,14,23,.98),rgba(8,14,23,.83)),
+  repeating-linear-gradient(0deg,transparent 0 39px,rgba(109,159,199,.05) 40px),
+  repeating-linear-gradient(90deg,transparent 0 39px,rgba(109,159,199,.05) 40px);
 }
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: Arial, sans-serif;
+.login-wrap{width:100%;max-width:420px}
+.brand{display:flex;align-items:center;gap:13px;margin-bottom:36px}
+.brand-mark{
+  width:43px;height:43px;border:1px solid #547895;display:grid;place-items:center;
+  color:#a9c5dc;font-family:var(--mono);font-size:17px;font-weight:500;
+  background:#101e2c;
 }
-
-header {
-  height: 70px;
-  background: #090e17;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 25px;
-  position: sticky;
-  top: 0;
-  z-index: 1000;
+.brand-name{font-weight:800;letter-spacing:2.5px;font-size:17px}
+.brand-sub{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1.5px;margin-top:5px}
+.login-card{border:1px solid var(--line);background:rgba(13,22,34,.97);padding:30px}
+.login-card h1{font-size:22px;margin:0 0 8px;letter-spacing:-.5px}
+.login-card p{color:var(--muted);line-height:1.6;margin:0 0 26px}
+.field{display:block;margin-bottom:16px}
+.field span{display:block;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#9aaabc;margin-bottom:8px}
+.field input{
+  width:100%;background:#080f19;border:1px solid var(--line);color:var(--text);
+  padding:13px 14px;outline:none;border-radius:2px;
 }
-
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: bold;
-  letter-spacing: 2px;
-  font-size: 17px;
+.field input:focus{border-color:var(--blue)}
+.primary-btn{
+  width:100%;background:#345f84;border:1px solid #527d9f;color:white;
+  padding:13px 16px;font-weight:700;letter-spacing:.5px;
 }
-
-.logo-icon {
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--red);
-  color: var(--red);
-  display: grid;
-  place-items: center;
-  border-radius: 9px;
-  font-size: 21px;
+.primary-btn:hover{background:#426f95}
+.primary-btn:disabled{opacity:.55;cursor:wait}
+.login-error{color:#e38a8d;font-size:12px;line-height:1.5;margin-top:14px}
+.login-foot{display:flex;justify-content:space-between;margin-top:22px;color:#627488;font:10px var(--mono);gap:10px}
+#app{min-height:100vh}
+.sidebar{
+  width:var(--sidebar);position:fixed;left:0;top:0;bottom:0;background:#0a121d;
+  border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:500;
 }
-
-.subtitle {
-  color: var(--muted);
-  font-size: 9px;
-  letter-spacing: 1.5px;
-  margin-top: 3px;
+.side-brand{padding:23px 20px 21px;border-bottom:1px solid var(--line)}
+.side-brand .brand{margin:0;gap:10px}
+.side-brand .brand-mark{width:35px;height:35px;font-size:14px}
+.side-brand .brand-name{font-size:13px;letter-spacing:1.7px}
+.side-label{font:10px var(--mono);color:#617489;letter-spacing:1.5px;padding:24px 20px 10px}
+.nav{padding:0 10px}
+.nav button{
+  display:flex;align-items:center;width:100%;gap:12px;padding:11px 12px;
+  background:transparent;border:1px solid transparent;color:#92a1b1;
+  text-align:left;margin:2px 0;font-size:12px;
 }
-
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.nav button:hover{background:#101d2b;color:#e5edf5}
+.nav button.active{background:#142538;border-color:#263e53;color:#dceaf5}
+.nav-icon{font:12px var(--mono);width:18px;color:#789ab6;text-align:center}
+.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:16px 19px}
+.connection{display:flex;align-items:center;gap:8px;color:#8da0b2;font:10px var(--mono)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}
+.user-line{margin-top:13px;color:#d7e1eb;font-size:11px;overflow-wrap:anywhere}
+.logout{background:none;border:0;color:#8294a7;padding:12px 0 0;font-size:11px}
+.main{margin-left:var(--sidebar);min-height:100vh}
+.topbar{
+  height:62px;border-bottom:1px solid var(--line);display:flex;align-items:center;
+  justify-content:space-between;padding:0 27px;background:#0a121c;
+  position:sticky;top:0;z-index:400;
 }
-
-select, input {
-  background: #101a27;
-  color: white;
-  border: 1px solid var(--border);
-  padding: 11px;
-  border-radius: 7px;
+.top-title{font:11px var(--mono);letter-spacing:1.2px;color:#a6b5c5}
+.top-right{display:flex;align-items:center;gap:18px}
+.utc{font:10px var(--mono);color:#8294a7}
+.classification{font:9px var(--mono);border:1px solid #34495c;padding:5px 8px;color:#9cb1c4;letter-spacing:1px}
+.content{padding:26px 28px 42px;max-width:1600px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+.page-heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:23px;gap:15px}
+.page-heading h1{font-size:23px;margin:0 0 7px;letter-spacing:-.6px}
+.page-heading p{margin:0;color:var(--muted);font-size:12px}
+.eyebrow{font:10px var(--mono);letter-spacing:1.5px;color:#7597b3;margin-bottom:9px}
+.grid{display:grid;gap:14px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}
+.panel{background:var(--panel);border:1px solid var(--line);min-width:0}
+.panel-head{
+  padding:14px 16px;border-bottom:1px solid var(--line);display:flex;
+  align-items:center;justify-content:space-between;gap:10px;
 }
-
-.layout {
-  display: grid;
-  grid-template-columns: 230px 1fr;
-  min-height: calc(100vh - 70px);
+.panel-title{font:10px var(--mono);letter-spacing:1.2px;color:#a6b8c8;text-transform:uppercase}
+.panel-body{padding:16px}
+.stat{padding:17px}
+.stat-label{font:10px var(--mono);letter-spacing:1px;color:#8394a6;text-transform:uppercase}
+.stat-value{font-size:28px;font-weight:600;margin:13px 0 7px;letter-spacing:-1px}
+.stat-note{font-size:10px;color:#788b9f}
+.dashboard-grid{grid-template-columns:minmax(0,1.7fr) minmax(270px,1fr)}
+.map-panel{min-height:390px}
+#overviewMap{height:350px;background:#0b1520}
+#worldMap{height:calc(100vh - 220px);min-height:480px;background:#0b1520}
+.map-tools{display:flex;gap:8px;align-items:center}
+.search{
+  background:#09121c;border:1px solid var(--line);padding:10px 12px;color:var(--text);
+  outline:none;min-width:210px;
 }
-
-aside {
-  background: #0a1019;
-  border-right: 1px solid var(--border);
-  padding: 20px 12px;
+.search:focus{border-color:var(--blue)}
+.small-btn{
+  background:#142437;border:1px solid #2a4359;color:#b8cbdc;padding:9px 12px;font-size:11px;
 }
-
-.nav-title {
-  color: #64758c;
-  font-size: 10px;
-  letter-spacing: 2px;
-  margin: 15px 10px;
+.small-btn:hover{background:#1b3249}
+.feed-list{display:flex;flex-direction:column}
+.feed-item{padding:14px 0;border-bottom:1px solid #1a2a3a}
+.feed-item:last-child{border-bottom:0}
+.feed-meta{font:9px var(--mono);color:#7992a8;letter-spacing:.7px;margin-bottom:7px}
+.feed-item strong{display:block;font-size:12px;font-weight:600;line-height:1.5}
+.feed-item p{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+.status{font:9px var(--mono);padding:4px 7px;border:1px solid #34495c;color:#9bb2c5;white-space:nowrap}
+.status.green{border-color:#315744;color:#8fc5a6}
+.status.red{border-color:#61383b;color:#db9295}
+.status.yellow{border-color:#62543a;color:#d5bb82}
+.country-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.country-result{padding:12px;border-bottom:1px solid var(--line);cursor:pointer}
+.country-result:hover{background:#142437}
+.country-result strong{font-size:12px}
+.country-result span{float:right;color:var(--muted);font:10px var(--mono)}
+.country-detail{line-height:1.8;color:#aab8c7;font-size:11px}
+.country-detail strong{color:#e2eaf1}
+.detail-title{font-size:19px;color:#e9f0f6;margin:0 0 12px}
+.detail-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #1b2b3b}
+.detail-row span:last-child{text-align:right;color:#e0e9f0}
+.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.module-empty{padding:30px 18px;text-align:center;color:#8394a6;line-height:1.7}
+.module-empty strong{display:block;color:#cbd8e4;font-size:13px;margin-bottom:7px}
+.notice{border-left:2px solid #567d9d;background:#101d2b;padding:13px 15px;color:#9cabb9;font-size:11px;line-height:1.6;margin-bottom:15px}
+.footer{border-top:1px solid var(--line);margin-top:30px;padding-top:16px;color:#63768a;font:9px var(--mono);display:flex;justify-content:space-between;gap:12px}
+#mapStatus{color:#7890a5;font:10px var(--mono)}
+.leaflet-container{font-family:var(--font)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#101d2a;color:#dce7f0;border:1px solid #2a4359;border-radius:2px}
+.leaflet-control-attribution{background:rgba(8,14,23,.8)!important;color:#8294a7!important}
+.leaflet-control-attribution a{color:#9cb8d0!important}
+@media(max-width:1000px){
+  :root{--sidebar:205px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .dashboard-grid{grid-template-columns:1fr}
 }
-
-.nav-button {
-  display: block;
-  width: 100%;
-  padding: 13px;
-  text-align: left;
-  background: transparent;
-  border: 0;
-  color: #aab8ca;
-  border-radius: 7px;
-  cursor: pointer;
-  margin-bottom: 4px;
-}
-
-.nav-button:hover,
-.nav-button.active {
-  background: #182332;
-  color: white;
-  border-left: 2px solid var(--red);
-}
-
-main {
-  padding: 25px;
-  min-width: 0;
-}
-
-.heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 22px;
-}
-
-.eyebrow {
-  color: var(--red);
-  font-size: 10px;
-  letter-spacing: 2px;
-}
-
-h1 {
-  font-size: 26px;
-  margin: 7px 0;
-}
-
-.muted {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.search {
-  display: flex;
-  gap: 8px;
-}
-
-.search input {
-  width: 230px;
-}
-
-button {
-  cursor: pointer;
-}
-
-.search button {
-  background: #381720;
-  border: 1px solid #78313c;
-  color: white;
-  padding: 10px 15px;
-  border-radius: 7px;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin-bottom: 15px;
-}
-
-.card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 15px;
-}
-
-.stat-label {
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 1px;
-}
-
-.stat-number {
-  font-size: 25px;
-  font-weight: bold;
-  margin-top: 8px;
-}
-
-.columns {
-  display: grid;
-  grid-template-columns: 1.6fr 1fr;
-  gap: 15px;
-}
-
-.panel {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-.panel-header {
-  padding: 15px;
-  border-bottom: 1px solid var(--border);
-  font-size: 11px;
-  font-weight: bold;
-  letter-spacing: 1px;
-  display: flex;
-  justify-content: space-between;
-}
-
-#worldMap {
-  height: 460px;
-  background: #0b1520;
-}
-
-.leaflet-container {
-  background: #0b1520;
-}
-
-.news {
-  padding: 15px;
-}
-
-.news-item {
-  padding: 13px 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.news-item a {
-  color: #e5eaf2;
-  text-decoration: none;
-  font-weight: bold;
-  font-size: 12px;
-}
-
-.news-item a:hover {
-  color: var(--red);
-}
-
-.news-meta {
-  color: var(--muted);
-  font-size: 10px;
-  margin-top: 7px;
-}
-
-.page {
-  display: none;
-}
-
-.page.active {
-  display: block;
-}
-
-.country-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin-top: 15px;
-}
-
-.country-field {
-  background: var(--panel2);
-  border: 1px solid var(--border);
-  padding: 13px;
-  border-radius: 7px;
-}
-
-.country-field small {
-  color: var(--muted);
-  display: block;
-  margin-bottom: 5px;
-}
-
-.notice {
-  background: #111d2b;
-  border-left: 3px solid var(--blue);
-  padding: 12px;
-  margin-top: 15px;
-  color: #aab8ca;
-  font-size: 11px;
-}
-
-footer {
-  padding: 20px 0;
-  color: #68778b;
-  font-size: 10px;
-}
-
-@media(max-width:850px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
-
-  aside {
-    display: flex;
-    overflow-x: auto;
-    padding: 8px;
-  }
-
-  .nav-title {
-    display: none;
-  }
-
-  .nav-button {
-    width: auto;
-    white-space: nowrap;
-  }
-
-  .columns {
-    grid-template-columns: 1fr;
-  }
-
-  .stats {
-    grid-template-columns: repeat(2,1fr);
-  }
-}
-
-@media(max-width:550px) {
-  main {
-    padding: 13px;
-  }
-
-  .heading {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .search input {
-    width: 100%;
-  }
-
-  #worldMap {
-    height: 350px;
-  }
-
-  .subtitle {
-    display: none;
-  }
+@media(max-width:700px){
+  .sidebar{position:relative;width:100%;height:auto;bottom:auto}
+  .side-brand{padding:12px 16px}
+  .sidebar .side-label,.sidebar .side-bottom{display:none}
+  .nav{display:flex;overflow-x:auto;padding:7px}
+  .nav button{white-space:nowrap;width:auto;padding:9px 10px}
+  .main{margin-left:0}
+  .topbar{height:48px;padding:0 15px}
+  .content{padding:18px 13px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .country-layout{grid-template-columns:1fr}
+  .module-grid{grid-template-columns:1fr}
+  .page-heading{align-items:flex-start;flex-direction:column}
+  .search{min-width:0;width:100%}
+  #worldMap{height:60vh;min-height:360px}
+  .footer{flex-direction:column}
 }
 </style>
 </head>
 
 <body>
 
-<header>
-  <div class="logo">
-    <div class="logo-icon">F</div>
-    <div>
-      FALCON DUAL SYSTEM
-      <div class="subtitle">
-        GLOBAL INTELLIGENCE PLATFORM
+<!-- ACCESS SCREEN -->
+<section id="loginScreen">
+  <div class="login-wrap">
+    <div class="brand">
+      <div class="brand-mark">FDS</div>
+      <div>
+        <div class="brand-name">FALCON DUAL SYSTEM</div>
+        <div class="brand-sub">GEOPOLITICAL MONITORING PLATFORM</div>
+      </div>
+    </div>
+
+    <div class="login-card">
+      <div class="eyebrow">SECURE ACCESS / 01</div>
+      <h1>Command access</h1>
+      <p>Authenticate with your registered account and your assigned access code.</p>
+
+      <form id="loginForm">
+        <label class="field">
+          <span>Email address</span>
+          <input id="email" type="email" autocomplete="username" required placeholder="name@example.com">
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="password" type="password" autocomplete="current-password" required placeholder="Account password">
+        </label>
+        <label class="field">
+          <span>Access code</span>
+          <input id="accessCode" type="password" autocomplete="off" required placeholder="Assigned access code">
+        </label>
+        <button id="loginButton" class="primary-btn" type="submit">AUTHENTICATE</button>
+        <div id="loginError" class="login-error" role="alert"></div>
+      </form>
+      <div class="login-foot">
+        <span>FDS / ACCESS CONTROL</span>
+        <span>AUTHORIZED USERS ONLY</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN APPLICATION -->
+<div id="app" class="hidden">
+
+<aside class="sidebar">
+  <div class="side-brand">
+    <div class="brand">
+      <div class="brand-mark">FDS</div>
+      <div>
+        <div class="brand-name">FALCON DUAL</div>
+        <div class="brand-sub">SYSTEM INTERFACE</div>
       </div>
     </div>
   </div>
 
-  <div class="header-right">
-    <span class="muted">● PUBLIC DATA</span>
-    <select id="language">
-      <option value="en">🇬🇧 English</option>
-      <option value="fr">🇫🇷 Français</option>
-      <option value="es">🇪🇸 Español</option>
-      <option value="de">🇩🇪 Deutsch</option>
-      <option value="ar">🇸🇦 العربية</option>
-      <option value="ru">🇷🇺 Русский</option>
-      <option value="zh">🇨🇳 中文</option>
-    </select>
+  <div class="side-label">OPERATIONS</div>
+  <nav class="nav">
+    <button class="active" data-page="command"><span class="nav-icon">01</span>Command</button>
+    <button data-page="world"><span class="nav-icon">02</span>World map</button>
+    <button data-page="countries"><span class="nav-icon">03</span>Country intelligence</button>
+  </nav>
+
+  <div class="side-label">MONITORING</div>
+  <nav class="nav">
+    <button data-page="conflicts"><span class="nav-icon">04</span>Conflict monitor</button>
+    <button data-page="strategic"><span class="nav-icon">05</span>Strategic watch</button>
+    <button data-page="diplomatic"><span class="nav-icon">06</span>Diplomatic watch</button>
+    <button data-page="intelligence"><span class="nav-icon">07</span>Intelligence feed</button>
+  </nav>
+
+  <div class="side-label">SYSTEM</div>
+  <nav class="nav">
+    <button data-page="archives"><span class="nav-icon">08</span>Archives</button>
+    <button data-page="settings"><span class="nav-icon">09</span>Settings</button>
+  </nav>
+
+  <div class="side-bottom">
+    <div class="connection"><span class="dot"></span> PLATFORM ONLINE</div>
+    <div class="user-line" id="userEmail">Authenticated user</div>
+    <button class="logout" id="logoutButton">↗ Sign out</button>
   </div>
-</header>
-
-<div class="layout">
-
-<aside>
-  <div class="nav-title">WORKSPACE</div>
-
-  <button class="nav-button active" data-page="overview">
-    ◫ Overview
-  </button>
-
-  <button class="nav-button" data-page="countries">
-    ◎ Country Intelligence
-  </button>
-
-  <button class="nav-button" data-page="conflicts">
-    ◉ Conflict Monitor
-  </button>
-
-  <div class="nav-title">ANALYSIS</div>
-
-  <button class="nav-button" data-page="diplomacy">
-    ⌁ Diplomatic Watch
-  </button>
-
-  <button class="nav-button" data-page="sources">
-    ⓘ Sources & Methodology
-  </button>
 </aside>
 
-<main>
-
-<div class="heading">
-  <div>
-    <div class="eyebrow">FDS / GLOBAL MONITORING</div>
-    <h1 id="pageTitle">Global Situation Center</h1>
-    <div class="muted" id="lastUpdate">
-      Initializing public data...
+<main class="main">
+  <header class="topbar">
+    <div class="top-title" id="topTitle">COMMAND / OVERVIEW</div>
+    <div class="top-right">
+      <span class="utc" id="clock">UTC --:--:--</span>
+      <span class="classification">OPEN SOURCE / OSINT</span>
     </div>
-  </div>
+  </header>
 
-  <div class="search">
-    <input id="countrySearch"
-      list="countryList"
-      placeholder="Search a country...">
-    <datalist id="countryList"></datalist>
-    <button id="searchButton">SEARCH</button>
-  </div>
-</div>
+  <div class="content">
 
-<!-- OVERVIEW -->
-
-<section class="page active" id="overview">
-
-  <div class="stats">
-    <div class="card">
-      <div class="stat-label">COUNTRIES INDEXED</div>
-      <div class="stat-number" id="countryCount">—</div>
-    </div>
-
-    <div class="card">
-      <div class="stat-label">PUBLIC NEWS ITEMS</div>
-      <div class="stat-number" id="newsCount">—</div>
-    </div>
-
-    <div class="card">
-      <div class="stat-label">DATA MODE</div>
-      <div class="stat-number" style="font-size:19px">OSINT</div>
-    </div>
-
-    <div class="card">
-      <div class="stat-label">ASSESSMENT</div>
-      <div class="stat-number" style="font-size:17px;color:#e5a044">
-        UNVERIFIED
+    <!-- COMMAND -->
+    <section class="page active" id="page-command">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">FDS / CENTRAL OPERATIONS</div>
+          <h1>Command overview</h1>
+          <p>Global geopolitical situation awareness and public-source monitoring</p>
+        </div>
+        <span class="status green">SYSTEM OPERATIONAL</span>
       </div>
-    </div>
-  </div>
 
-  <div class="columns">
-
-    <div class="panel">
-      <div class="panel-header">
-        WORLD MONITOR
-        <span style="color:#428fc9">LIVE MAP</span>
+      <div class="grid stats">
+        <div class="panel stat">
+          <div class="stat-label">Countries indexed</div>
+          <div class="stat-value" id="countryCount">—</div>
+          <div class="stat-note">REST Countries public dataset</div>
+        </div>
+        <div class="panel stat">
+          <div class="stat-label">Map status</div>
+          <div class="stat-value" style="font-size:20px">ONLINE</div>
+          <div class="stat-note">World geographic layer</div>
+        </div>
+        <div class="panel stat">
+          <div class="stat-label">Monitoring feeds</div>
+          <div class="stat-value">0</div>
+          <div class="stat-note">No external feed connected</div>
+        </div>
+        <div class="panel stat">
+          <div class="stat-label">Access status</div>
+          <div class="stat-value" style="font-size:20px;color:#83b79b">ACTIVE</div>
+          <div class="stat-note">Authenticated session</div>
+        </div>
       </div>
-      <div id="worldMap"></div>
-    </div>
 
-    <div class="panel">
-      <div class="panel-header">
-        LATEST PUBLIC REPORTING
-        <span style="color:#428fc9">GDELT</span>
+      <div class="grid dashboard-grid">
+        <div class="panel map-panel">
+          <div class="panel-head">
+            <span class="panel-title">Global geographic overview</span>
+            <button class="small-btn" data-goto="world">OPEN FULL MAP ↗</button>
+          </div>
+          <div id="overviewMap"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Platform status</span>
+            <span class="status green">NORMAL</span>
+          </div>
+          <div class="panel-body feed-list">
+            <div class="feed-item">
+              <div class="feed-meta">GEOGRAPHIC DATA</div>
+              <strong>Country database</strong>
+              <p id="countryStatus">Waiting for public dataset...</p>
+            </div>
+            <div class="feed-item">
+              <div class="feed-meta">WORLD MAP</div>
+              <strong>Geographic visualization</strong>
+              <p>Interactive map and country boundaries.</p>
+            </div>
+            <div class="feed-item">
+              <div class="feed-meta">AUTHENTICATION</div>
+              <strong>Account verification</strong>
+              <p>Access managed through Supabase.</p>
+            </div>
+            <div class="feed-item">
+              <div class="feed-meta">INFORMATION SOURCES</div>
+              <strong>Public-source monitoring</strong>
+              <p>External news feeds have not yet been configured.</p>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="news" id="newsFeed">
-        Loading public information...
+
+      <div class="grid module-grid" style="margin-top:15px">
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Monitoring scope</span></div>
+          <div class="panel-body">
+            <div class="feed-item"><strong>Geopolitical developments</strong><p>Publicly reported international developments.</p></div>
+            <div class="feed-item"><strong>Diplomatic relations</strong><p>Statements, agreements and institutional announcements.</p></div>
+            <div class="feed-item"><strong>International security</strong><p>High-level, non-operational security reporting.</p></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Information integrity</span></div>
+          <div class="panel-body">
+            <div class="notice">FDS is designed for public-source information analysis. Entries should be attributed to their original publishers and distinguished from verified facts or independent assessments.</div>
+            <div class="feed-item"><strong>Source verification</strong><p>Check publication dates, authorship and corroboration.</p></div>
+            <div class="feed-item"><strong>Analytical discipline</strong><p>Separate confirmed information from claims and uncertainty.</p></div>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
 
+    <!-- WORLD MAP -->
+    <section class="page" id="page-world">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">GEOGRAPHIC INTELLIGENCE / 02</div>
+          <h1>World map</h1>
+          <p>Interactive global map with selectable country boundaries</p>
+        </div>
+        <span id="mapStatus">INITIALIZING MAP...</span>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Global geographic layer</span>
+          <div class="map-tools">
+            <button class="small-btn" id="resetMap">RESET VIEW</button>
+          </div>
+        </div>
+        <div id="worldMap"></div>
+      </div>
+      <div class="notice" style="margin-top:13px">Map data is provided by OpenStreetMap/CARTO and public geographic boundary data. Country borders are for general geographic reference, not legal boundary determination.</div>
+    </section>
+
+    <!-- COUNTRY INTELLIGENCE -->
+    <section class="page" id="page-countries">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">COUNTRY DATABASE / 03</div>
+          <h1>Country intelligence</h1>
+          <p>Search public country information and geographic details</p>
+        </div>
+      </div>
+      <div class="country-layout">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Country database</span>
+            <span class="status" id="countryTotal">LOADING</span>
+          </div>
+          <div class="panel-body">
+            <input id="countrySearch" class="search" style="width:100%" placeholder="Search a country..." autocomplete="off">
+          </div>
+          <div id="countryResults" style="max-height:570px;overflow:auto">
+            <div class="module-empty">Loading country database...</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Country profile</span></div>
+          <div class="panel-body country-detail" id="countryDetail">
+            <div class="module-empty">Select a country to display its public information.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONFLICT MONITOR -->
+    <section class="page" id="page-conflicts">
+      <div class="page-heading">
+        <div><div class="eyebrow">SECURITY MONITORING / 04</div><h1>Conflict monitor</h1><p>Public reporting on international conflicts and security developments</p></div>
+        <span class="status yellow">FEED NOT CONNECTED</span>
+      </div>
+      <div class="notice">This section is intended for high-level public reporting and historical context. It does not provide operational military guidance, targeting information or tactical assessments.</div>
+      <div class="grid module-grid">
+        <div class="panel"><div class="panel-head"><span class="panel-title">Conflict reporting</span></div><div class="module-empty"><strong>No reporting source connected</strong>Connect a trusted public news source to display attributed reporting here.</div></div>
+        <div class="panel"><div class="panel-head"><span class="panel-title">Regional overview</span></div><div class="module-empty"><strong>No verified entries</strong>Regional summaries will appear here once a source has been configured.</div></div>
+      </div>
+    </section>
+
+    <!-- STRATEGIC WATCH -->
+    <section class="page" id="page-strategic">
+      <div class="page-heading">
+        <div><div class="eyebrow">INTERNATIONAL ANALYSIS / 05</div><h1>Strategic watch</h1><p>Long-term geopolitical and international policy developments</p></div>
+        <span class="status yellow">AWAITING SOURCES</span>
+      </div>
+      <div class="grid module-grid">
+        <div class="panel"><div class="panel-head"><span class="panel-title">International developments</span></div><div class="module-empty"><strong>No entries available</strong>Public reporting and source-linked analysis will appear here.</div></div>
+        <div class="panel"><div class="panel-head"><span class="panel-title">Economic and political trends</span></div><div class="module-empty"><strong>No entries available</strong>Connect a source before publishing assessments.</div></div>
+      </div>
+    </section>
+
+    <!-- DIPLOMATIC WATCH -->
+    <section class="page" id="page-diplomatic">
+      <div class="page-heading">
+        <div><div class="eyebrow">DIPLOMATIC MONITORING / 06</div><h1>Diplomatic watch</h1><p>International statements, agreements and diplomatic activity</p></div>
+        <span class="status yellow">AWAITING SOURCES</span>
+      </div>
+      <div class="grid module-grid">
+        <div class="panel"><div class="panel-head"><span class="panel-title">Official statements</span></div><div class="module-empty"><strong>No official feed connected</strong>Statements should be linked to their issuing institution.</div></div>
+        <div class="panel"><div class="panel-head"><span class="panel-title">Agreements and relations</span></div><div class="module-empty"><strong>No entries available</strong>Verified diplomatic developments will appear here.</div></div>
+      </div>
+    </section>
+
+    <!-- INTELLIGENCE FEED -->
+    <section class="page" id="page-intelligence">
+      <div class="page-heading">
+        <div><div class="eyebrow">OPEN-SOURCE INFORMATION / 07</div><h1>Intelligence feed</h1><p>Centralized public information and source attribution</p></div>
+        <span class="status yellow">NO FEED CONNECTED</span>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">Incoming public information</span></div>
+        <div class="module-empty"><strong>Waiting for data sources</strong>No news or intelligence feed has been connected yet. FDS will not display fabricated or unverified entries.</div>
+      </div>
+    </section>
+
+    <!-- ARCHIVES -->
+    <section class="page" id="page-archives">
+      <div class="page-heading">
+        <div><div class="eyebrow">RECORD MANAGEMENT / 08</div><h1>Archives</h1><p>Historical records and saved public-source reports</p></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">Archive repository</span></div>
+        <div class="module-empty"><strong>Archive is empty</strong>Historical entries can be added after a protected database and archival workflow have been configured.</div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="page-settings">
+      <div class="page-heading">
+        <div><div class="eyebrow">PLATFORM CONFIGURATION / 09</div><h1>Settings</h1><p>Account and application information</p></div>
+      </div>
+      <div class="grid module-grid">
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Account information</span></div>
+          <div class="panel-body country-detail">
+            <div class="detail-row"><span>Account</span><strong id="settingsEmail">—</strong></div>
+            <div class="detail-row"><span>Authentication</span><strong>Supabase Auth</strong></div>
+            <div class="detail-row"><span>Session</span><strong style="color:#8fc5a6">Active</strong></div>
+            <button class="small-btn" id="settingsLogout" style="margin-top:17px">SIGN OUT</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Platform information</span></div>
+          <div class="panel-body country-detail">
+            <div class="detail-row"><span>Platform</span><strong>Falcon Dual System</strong></div>
+            <div class="detail-row"><span>Interface</span><strong>FDS Web Command</strong></div>
+            <div class="detail-row"><span>Data classification</span><strong>Public sources</strong></div>
+            <div class="detail-row"><span>Version</span><strong>1.0.0</strong></div>
+            <div class="detail-row"><span>Map engine</span><strong>Leaflet</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      <span>FALCON DUAL SYSTEM © 2026</span>
+      <span>PUBLIC-SOURCE INFORMATION / OPEN-SOURCE MONITORING</span>
+    </div>
   </div>
-</section>
-
-<!-- COUNTRY INTELLIGENCE -->
-
-<section class="page" id="countries">
-  <div class="panel">
-    <div class="panel-header">
-      COUNTRY INTELLIGENCE
-    </div>
-    <div class="news" id="countryDetails">
-      Select a country on the map or use the search bar.
-    </div>
-  </div>
-
-  <div class="panel" style="margin-top:15px">
-    <div class="panel-header">
-      RECENT COUNTRY REPORTING
-    </div>
-    <div class="news" id="countryNews">
-      Select a country first.
-    </div>
-  </div>
-</section>
-
-<!-- CONFLICT MONITOR -->
-
-<section class="page" id="conflicts">
-  <div class="panel">
-    <div class="panel-header">CONFLICT MONITOR</div>
-    <div class="news" id="conflictFeed">
-      Loading international reporting...
-    </div>
-  </div>
-  <div class="notice">
-    News coverage is not proof of an ongoing conflict.
-    Verify events with independent sources before assigning
-    a severity assessment.
-  </div>
-</section>
-
-<!-- DIPLOMACY -->
-
-<section class="page" id="diplomacy">
-  <div class="panel">
-    <div class="panel-header">DIPLOMATIC WATCH</div>
-    <div class="news" id="diplomaticFeed">
-      Loading public diplomatic reporting...
-    </div>
-  </div>
-</section>
-
-<!-- SOURCES -->
-
-<section class="page" id="sources">
-  <div class="panel">
-    <div class="panel-header">SOURCES & METHODOLOGY</div>
-    <div class="news">
-      <p><b>GDELT Project</b><br>
-      Global news monitoring.<br>
-      <a href="https://www.gdeltproject.org/" target="_blank">
-      Official source ↗</a></p>
-
-      <p><b>REST Countries</b><br>
-      Country reference information.<br>
-      <a href="https://restcountries.com/" target="_blank">
-      Official source ↗</a></p>
-
-      <p><b>UCDP</b><br>
-      Academic conflict research.<br>
-      <a href="https://ucdp.uu.se/" target="_blank">
-      Official source ↗</a></p>
-
-      <p><b>SIPRI</b><br>
-      International security research.<br>
-      <a href="https://www.sipri.org/" target="_blank">
-      Official source ↗</a></p>
-
-      <p><b>United Nations</b><br>
-      Official international reports.<br>
-      <a href="https://www.un.org/" target="_blank">
-      Official source ↗</a></p>
-    </div>
-  </div>
-</section>
-
-<footer>
-  FALCON DUAL SYSTEM © 2026 |
-  GLOBAL PUBLIC INFORMATION PLATFORM
-</footer>
-
 </main>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
 <script>
+/* =========================================================
+   FDS CONFIGURATION
+   Replace only these two values with your Supabase project
+   URL and PUBLIC anon/publishable key.
+   Never put a service_role key or access code here.
+========================================================= */
 
-// =====================================
-// FALCON DUAL SYSTEM
-// Main application
-// =====================================
+const SUPABASE_URL = "YOUR_SUPABASE_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
 
+let supabaseClient = null;
+let currentUser = null;
 let countries = [];
-let map;
+let overviewMap = null;
+let worldMap = null;
+let overviewMapReady = false;
+let worldMapReady = false;
+let worldLayer = null;
 
-// Navigation
+const $ = id => document.getElementById(id);
 
-document.querySelectorAll(".nav-button").forEach(button => {
-  button.addEventListener("click", () => {
-
-    document.querySelectorAll(".nav-button")
-      .forEach(b => b.classList.remove("active"));
-
-    document.querySelectorAll(".page")
-      .forEach(p => p.classList.remove("active"));
-
-    button.classList.add("active");
-
-    const page = button.dataset.page;
-
-    document.getElementById(page).classList.add("active");
-
-    document.getElementById("pageTitle").textContent =
-      button.textContent.trim();
-
-    if (page === "overview" && map) {
-      setTimeout(() => map.invalidateSize(), 100);
-    }
-  });
-});
-
-// Language selector
-
-const translations = {
-  en: {
-    title: "Global Situation Center",
-    search: "SEARCH"
-  },
-  fr: {
-    title: "Centre de situation mondiale",
-    search: "RECHERCHER"
-  },
-  es: {
-    title: "Centro de situación mundial",
-    search: "BUSCAR"
-  },
-  de: {
-    title: "Globales Lagezentrum",
-    search: "SUCHEN"
-  },
-  ar: {
-    title: "مركز الوضع العالمي",
-    search: "بحث"
-  },
-  ru: {
-    title: "Глобальный ситуационный центр",
-    search: "ПОИСК"
-  },
-  zh: {
-    title: "全球局势中心",
-    search: "搜索"
-  }
-};
-
-document.getElementById("language")
-.addEventListener("change", event => {
-
-  const lang = event.target.value;
-
-  document.documentElement.lang = lang;
-
-  document.getElementById("pageTitle").textContent =
-    translations[lang].title;
-
-  document.getElementById("searchButton").textContent =
-    translations[lang].search;
-
-  localStorage.setItem("fds-language", lang);
-
-});
-
-// Restore language
-
-const savedLanguage = localStorage.getItem("fds-language");
-
-if (savedLanguage) {
-  document.getElementById("language").value = savedLanguage;
-  document.getElementById("language").dispatchEvent(
-    new Event("change")
-  );
+function backendConfigured(){
+  return SUPABASE_URL.startsWith("https://") &&
+    SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY" &&
+    SUPABASE_ANON_KEY.length > 20;
 }
 
-// Country database
-
-async function loadCountries() {
-
-  try {
-
-    const response = await fetch(
-      "https://restcountries.com/v3.1/all?fields=name,cca3,capital,population,area,region,subregion,currencies,languages,flags,latlng"
-    );
-
-    if (!response.ok) throw new Error("Country API error");
-
-    countries = await response.json();
-
-    countries.sort((a,b) =>
-      a.name.common.localeCompare(b.name.common)
-    );
-
-    document.getElementById("countryCount").textContent =
-      countries.length;
-
-    document.getElementById("countryList").innerHTML =
-      countries.map(country =>
-        `<option value="${escapeHTML(country.name.common)}"></option>`
-      ).join("");
-
-  } catch(error) {
-
-    console.error(error);
-
-    document.getElementById("countryCount").textContent = "ERROR";
-
-  }
-
+function showLoginError(message){
+  $("loginError").textContent = message;
 }
 
-// Safe text rendering
-
-function escapeHTML(value) {
-
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[char]);
-
+function setLoginBusy(busy){
+  $("loginButton").disabled = busy;
+  $("loginButton").textContent = busy ? "VERIFYING ACCESS..." : "AUTHENTICATE";
 }
 
-// World map
-
-function initializeMap() {
-
-  map = L.map("worldMap").setView([20, 10], 2);
-
-  L.tileLayer(
-    "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-    {
-      attribution: "© OpenStreetMap © CARTO",
-      maxZoom: 7
-    }
-  ).addTo(map);
-
-  map.on("click", event => {
-    console.log("Map position:", event.latlng);
-  });
-
+function showApplication(user){
+  currentUser = user;
+  $("loginScreen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("userEmail").textContent = user.email || "Authenticated user";
+  $("settingsEmail").textContent = user.email || "—";
+  startClock();
+  loadCountries();
+  setTimeout(() => {
+    if(document.getElementById("page-command").classList.contains("active")) initOverviewMap();
+  },150);
 }
 
-// Country search
-
-function findCountry(name) {
-
-  const query = name.trim().toLowerCase();
-
-  return countries.find(country =>
-    country.name.common.toLowerCase() === query ||
-    country.name.official.toLowerCase() === query
-  ) || countries.find(country =>
-    country.name.common.toLowerCase().includes(query)
-  );
-
+function showLogin(){
+  currentUser = null;
+  $("app").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+  $("password").value = "";
+  $("accessCode").value = "";
 }
 
-function showCountry(name) {
+async function verifyExistingGrant(user){
+  // The table must have RLS enabled and allow each user to read only
+  // their own grant. See setup notes below the code.
+  const {data,error} = await supabaseClient
+    .from("fds_access_grants")
+    .select("user_id,revoked_at")
+    .eq("user_id",user.id)
+    .maybeSingle();
 
-  const country = findCountry(name);
+  if(error) throw new Error("Unable to verify access permissions.");
+  return Boolean(data && !data.revoked_at);
+}
 
-  if (!country) {
-    alert("Country not found.");
+async function signOut(){
+  if(supabaseClient) await supabaseClient.auth.signOut();
+  showLogin();
+}
+
+$("loginForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  showLoginError("");
+
+  if(!backendConfigured()){
+    showLoginError("Supabase is not configured. Add your project URL and public anon key in the configuration section of index.html.");
     return;
   }
 
-  document.querySelector('[data-page="countries"]').click();
+  setLoginBusy(true);
 
-  const currency = Object.values(
-    country.currencies || {}
-  ).map(item => item.name).join(", ") || "Unknown";
+  try{
+    if(!supabaseClient){
+      supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+    }
 
-  const languages = Object.values(
-    country.languages || {}
-  ).join(", ") || "Unknown";
+    const email = $("email").value.trim();
+    const password = $("password").value;
+    const code = $("accessCode").value;
 
-  const capital = (country.capital || []).join(", ") || "Unknown";
+    const {data,error} = await supabaseClient.auth.signInWithPassword({email,password});
+    if(error) throw new Error("Authentication failed. Check your email and password.");
 
-  const details = [
-    ["Capital", capital],
-    ["Region", country.region],
-    ["Population", country.population.toLocaleString()],
-    ["Area", country.area.toLocaleString() + " km²"],
-    ["Currency", currency],
-    ["Languages", languages],
-    ["ISO Code", country.cca3]
+    const user = data.user;
+    const result = await supabaseClient.functions.invoke("verify-access",{
+      body:{code}
+    });
+
+    if(result.error){
+      await supabaseClient.auth.signOut();
+      throw new Error("Access verification failed. Check your access code or contact the administrator.");
+    }
+
+    if(result.data && result.data.authorized === false){
+      await supabaseClient.auth.signOut();
+      throw new Error("Access code not accepted.");
+    }
+
+    const granted = await verifyExistingGrant(user);
+    if(!granted){
+      await supabaseClient.auth.signOut();
+      throw new Error("No active access grant was found for this account.");
+    }
+
+    $("accessCode").value = "";
+    showApplication(user);
+  }catch(error){
+    showLoginError(error.message || "Unable to authenticate.");
+  }finally{
+    setLoginBusy(false);
+  }
+});
+
+$("logoutButton").addEventListener("click",signOut);
+$("settingsLogout").addEventListener("click",signOut);
+
+/* Restore a session only after checking the server-side access grant. */
+async function initializeAuth(){
+  if(!backendConfigured()){
+    showLoginError("Backend configuration required. Add your Supabase project URL and public anon key.");
+    return;
+  }
+
+  try{
+    supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+    const {data,error} = await supabaseClient.auth.getSession();
+    if(error) throw error;
+
+    const user = data.session?.user;
+    if(!user) return;
+
+    const granted = await verifyExistingGrant(user);
+    if(granted){
+      showApplication(user);
+    }else{
+      await supabaseClient.auth.signOut();
+      showLoginError("This account does not have an active access grant. Authenticate with an assigned access code.");
+    }
+  }catch(error){
+    showLoginError(error.message || "Unable to check account permissions.");
+  }
+}
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+
+const pageTitles = {
+  command:"COMMAND / OVERVIEW",
+  world:"GEOGRAPHIC INTELLIGENCE / WORLD MAP",
+  countries:"COUNTRY INTELLIGENCE / DATABASE",
+  conflicts:"SECURITY MONITORING / CONFLICTS",
+  strategic:"INTERNATIONAL ANALYSIS / STRATEGIC WATCH",
+  diplomatic:"DIPLOMATIC MONITORING",
+  intelligence:"OPEN-SOURCE INFORMATION / FEED",
+  archives:"RECORD MANAGEMENT / ARCHIVES",
+  settings:"PLATFORM CONFIGURATION / SETTINGS"
+};
+
+function openPage(name){
+  document.querySelectorAll(".page").forEach(page=>page.classList.remove("active"));
+  const target = $("page-"+name);
+  if(!target) return;
+  target.classList.add("active");
+
+  document.querySelectorAll(".nav button").forEach(button=>{
+    button.classList.toggle("active",button.dataset.page===name);
+  });
+
+  $("topTitle").textContent = pageTitles[name] || "FDS / SYSTEM";
+
+  if(name==="world") setTimeout(initWorldMap,100);
+  if(name==="command") setTimeout(initOverviewMap,100);
+  if(name==="countries") renderCountryResults($("countrySearch").value);
+}
+
+document.querySelectorAll(".nav button").forEach(button=>{
+  button.addEventListener("click",()=>openPage(button.dataset.page));
+});
+
+document.querySelectorAll("[data-goto]").forEach(button=>{
+  button.addEventListener("click",()=>openPage(button.dataset.goto));
+});
+
+/* =========================================================
+   CLOCK
+========================================================= */
+
+function startClock(){
+  function update(){
+    $("clock").textContent = "UTC "+new Date().toISOString().slice(11,19);
+  }
+  update();
+  setInterval(update,1000);
+}
+
+/* =========================================================
+   COUNTRY DATABASE
+========================================================= */
+
+async function loadCountries(){
+  if(countries.length) return;
+
+  try{
+    const response = await fetch("https://restcountries.com/v3.1/all?fields=name,cca2,cca3,capital,region,subregion,population,area,languages,currencies,flags");
+    if(!response.ok) throw new Error("Country data unavailable");
+
+    countries = await response.json();
+    countries.sort((a,b)=>a.name.common.localeCompare(b.name.common));
+
+    $("countryCount").textContent = countries.length;
+    $("countryTotal").textContent = countries.length+" RECORDS";
+    $("countryStatus").textContent = countries.length+" countries loaded successfully.";
+
+    renderCountryResults("");
+  }catch(error){
+    $("countryStatus").textContent = "Unable to load public country data.";
+    $("countryResults").innerHTML = '<div class="module-empty">Country database unavailable. Check your internet connection.</div>';
+    $("countryTotal").textContent = "OFFLINE";
+  }
+}
+
+function renderCountryResults(query){
+  if(!countries.length) return;
+  const normalized = query.trim().toLowerCase();
+  const matches = countries.filter(country=>
+    country.name.common.toLowerCase().includes(normalized) ||
+    (country.cca2||"").toLowerCase()===normalized ||
+    (country.cca3||"").toLowerCase()===normalized
+  ).slice(0,100);
+
+  $("countryResults").innerHTML = "";
+  if(!matches.length){
+    $("countryResults").innerHTML = '<div class="module-empty">No matching country found.</div>';
+    return;
+  }
+
+  matches.forEach(country=>{
+    const item = document.createElement("div");
+    item.className = "country-result";
+    const name = document.createElement("strong");
+    name.textContent = country.name.common;
+    const code = document.createElement("span");
+    code.textContent = country.cca3 || "";
+    item.append(name,code);
+    item.addEventListener("click",()=>showCountry(country));
+    $("countryResults").appendChild(item);
+  });
+}
+
+function formatNumber(value){
+  if(value===undefined || value===null) return "Not available";
+  return new Intl.NumberFormat("en-US").format(value);
+}
+
+function showCountry(country){
+  const languages = country.languages ? Object.values(country.languages).join(", ") : "Not available";
+  const currencies = country.currencies ? Object.values(country.currencies).map(c=>c.name).join(", ") : "Not available";
+  const capital = country.capital?.join(", ") || "Not available";
+  const flag = country.flags?.svg || country.flags?.png;
+
+  $("countryDetail").innerHTML = "";
+
+  const heading = document.createElement("h2");
+  heading.className = "detail-title";
+  heading.textContent = country.name.common;
+
+  if(flag){
+    const image = document.createElement("img");
+    image.src = flag;
+    image.alt = "Flag of "+country.name.common;
+    image.style.cssText = "width:58px;height:auto;display:block;margin:0 0 14px;border:1px solid #30465a";
+    $("countryDetail").appendChild(image);
+  }
+
+  $("countryDetail").appendChild(heading);
+
+  const entries = [
+    ["Official name",country.name.official],
+    ["Country code",country.cca3],
+    ["Capital",capital],
+    ["Region",country.region],
+    ["Subregion",country.subregion],
+    ["Population",formatNumber(country.population)],
+    ["Area",country.area ? formatNumber(country.area)+" km²" : "Not available"],
+    ["Languages",languages],
+    ["Currencies",currencies]
   ];
 
-  document.getElementById("countryDetails").innerHTML = `
-    <h2>${escapeHTML(country.name.common)}</h2>
-    <p class="muted">${escapeHTML(country.name.official)}</p>
+  entries.forEach(([label,value])=>{
+    const row = document.createElement("div");
+    row.className = "detail-row";
+    const left = document.createElement("span");
+    const right = document.createElement("strong");
+    left.textContent = label;
+    right.textContent = value || "Not available";
+    row.append(left,right);
+    $("countryDetail").appendChild(row);
+  });
 
-    <div class="country-grid">
-      ${details.map(([label,value]) => `
-        <div class="country-field">
-          <small>${escapeHTML(label)}</small>
-          ${escapeHTML(value)}
-        </div>
-      `).join("")}
-    </div>
-  `;
-
-  loadNews(country.name.common, "countryNews");
-
+  const note = document.createElement("p");
+  note.style.cssText = "margin-top:15px;color:#74899e;font-size:10px";
+  note.textContent = "Source: REST Countries public dataset. Figures may change and should be checked against official national sources.";
+  $("countryDetail").appendChild(note);
 }
 
-document.getElementById("searchButton")
-.addEventListener("click", () => {
-
-  showCountry(
-    document.getElementById("countrySearch").value
-  );
-
+$("countrySearch").addEventListener("input",event=>{
+  renderCountryResults(event.target.value);
 });
 
-document.getElementById("countrySearch")
-.addEventListener("keydown", event => {
+/* =========================================================
+   LEAFLET MAPS
+========================================================= */
 
-  if (event.key === "Enter") {
-    showCountry(event.target.value);
+const tileLayerUrl = "https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png";
+
+function createMap(elementId){
+  const map = L.map(elementId,{
+    center:[22,0],
+    zoom:2,
+    minZoom:2,
+    maxZoom:8,
+    worldCopyJump:true,
+    zoomControl:true
+  });
+
+  L.tileLayer(tileLayerUrl,{
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    subdomains:"abcd",
+    maxZoom:19
+  }).addTo(map);
+
+  return map;
+}
+
+async function addWorldBoundaries(map){
+  try{
+    const response = await fetch("https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson");
+    if(!response.ok) throw new Error("Boundary data unavailable");
+    const geojson = await response.json();
+
+    return L.geoJSON(geojson,{
+      style:()=>({
+        color:"#45647c",
+        weight:0.7,
+        opacity:0.9,
+        fillColor:"#20394d",
+        fillOpacity:0.18
+      }),
+      onEachFeature:(feature,layer)=>{
+        const props = feature.properties || {};
+        const name = props.ADMIN || props.name || props.NAME || "Unknown country";
+
+        layer.bindTooltip(name,{sticky:true,direction:"top"});
+        layer.on({
+          mouseover:event=>{
+            event.target.setStyle({color:"#a6c5dc",weight:1.5,fillColor:"#47789c",fillOpacity:0.42});
+          },
+          mouseout:event=>{
+            if(worldLayer) worldLayer.resetStyle(event.target);
+          },
+          click:()=>{
+            const match = countries.find(c=>
+              c.name.common.toLowerCase()===String(name).toLowerCase()
+            );
+            if(match){
+              openPage("countries");
+              showCountry(match);
+            }
+          }
+        });
+      }
+    }).addTo(map);
+  }catch(error){
+    $("mapStatus").textContent = "BOUNDARY DATA UNAVAILABLE";
+    throw error;
+  }
+}
+
+function initOverviewMap(){
+  if(overviewMapReady || !$("overviewMap")) return;
+  try{
+    overviewMap = createMap("overviewMap");
+    overviewMapReady = true;
+    overviewMap.setZoom(1);
+    addWorldBoundaries(overviewMap).catch(()=>{});
+  }catch(error){
+    console.error("Overview map error",error);
+  }
+}
+
+async function initWorldMap(){
+  if(worldMapReady) {
+    setTimeout(()=>worldMap.invalidateSize(),100);
+    return;
   }
 
-});
-
-// Public news feed
-
-async function loadNews(query, target) {
-
-  const container = document.getElementById(target);
-
-  container.textContent = "Loading public reporting...";
-
-  try {
-
-    const url =
-      "https://api.gdeltproject.org/api/v2/doc/doc" +
-      "?query=" + encodeURIComponent(query) +
-      "&mode=artlist&format=json&maxrecords=12&sort=datedesc";
-
-    const response = await fetch(url);
-
-    if (!response.ok) throw new Error("News API error");
-
-    const data = await response.json();
-
-    const articles = data.articles || [];
-
-    if (target === "newsFeed") {
-      document.getElementById("newsCount").textContent =
-        articles.length;
-    }
-
-    if (!articles.length) {
-      container.textContent = "No matching public reporting found.";
-      return;
-    }
-
-    container.innerHTML = articles.map(article => `
-
-      <div class="news-item">
-
-        <a href="${escapeHTML(article.url)}"
-           target="_blank"
-           rel="noopener noreferrer">
-          ${escapeHTML(article.title)}
-        </a>
-
-        <div class="news-meta">
-          ${escapeHTML(article.domain || "Public source")}
-          · ${escapeHTML(article.seendate || "")}
-        </div>
-
-      </div>
-
-    `).join("");
-
-  } catch(error) {
-
+  try{
+    worldMap = createMap("worldMap");
+    worldMapReady = true;
+    $("mapStatus").textContent = "LOADING COUNTRY BOUNDARIES";
+    worldLayer = await addWorldBoundaries(worldMap);
+    $("mapStatus").textContent = "GEOGRAPHIC LAYER ONLINE";
+  }catch(error){
+    $("mapStatus").textContent = "MAP DATA ERROR";
     console.error(error);
-
-    container.textContent =
-      "Public reporting temporarily unavailable.";
-
   }
-
 }
 
-// Initialization
+$("resetMap").addEventListener("click",()=>{
+  if(worldMap) worldMap.setView([22,0],2);
+});
 
-async function initialize() {
+/* =========================================================
+   INITIALIZATION
+========================================================= */
 
-  await loadCountries();
-
-  initializeMap();
-
-  await loadNews(
-    "geopolitics OR international diplomacy",
-    "newsFeed"
-  );
-
-  await loadNews(
-    "armed conflict OR international security",
-    "conflictFeed"
-  );
-
-  await loadNews(
-    "diplomatic relations OR foreign ministry",
-    "diplomaticFeed"
-  );
-
-  document.getElementById("lastUpdate").textContent =
-    "Last refresh: " + new Date().toLocaleString();
-
-}
-
-initialize();
-
+initializeAuth();
 </script>
 
 </body>
